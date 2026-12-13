@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="LEGER Isabelle">
+<title>Opération NEXUS · Serious game 2MRC</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/800.css">
+<style>
+:root{--ink:#1e1b4b;--bg:#fff4e6;--muted:#55526f;--a:#ffd166;--gold:#f5b301}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);background-image:radial-gradient(#1e1b4b1c 1.2px,transparent 1.4px);background-size:22px 22px;color:var(--ink);font:15px/1.45 Nunito,ui-rounded,"Segoe UI",system-ui,sans-serif}
+h1,h2,h3,.ff{font-family:Fredoka,ui-rounded,"Segoe UI",system-ui,sans-serif;margin:0 0 8px;line-height:1.12;font-weight:700}
+p{margin:0 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:9px 14px;font-weight:800;box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.go{background:var(--a)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:9px;box-shadow:2px 2px 0 var(--ink)}
+.btn.wide{width:100%}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+input,select,textarea{border:2.5px solid var(--ink);border-radius:10px;background:#fff;padding:9px 11px;min-width:0;width:100%}
+textarea{resize:vertical}
+.eyebrow{font-weight:800;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tagc{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800;background:#fff}
+.card{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);padding:18px}
+.tipline{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.acts .go{flex:1}
+
+/* Écran titre */
+.title{max-width:1180px;margin:0 auto;padding:34px 22px;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.title h1{font-size:clamp(46px,6.4vw,84px);letter-spacing:-.01em;margin:14px 0 14px}
+.title h1 span{display:inline-block;background:var(--ink);color:#ffd166;padding:2px 16px 6px;border-radius:16px;transform:rotate(-2deg);margin-top:6px}
+.lead{font-size:19px;font-weight:800}
+.field{display:grid;gap:5px;margin-bottom:12px}
+.field label,.lbl{font-weight:800;font-size:13px}
+.row2{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+.avatars{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.avatars button{aspect-ratio:1;font-size:24px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;padding:0}
+.avatars button.on{background:#ffd166;box-shadow:3px 3px 0 var(--ink);transform:translate(-1px,-1px)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode{border:2.5px solid var(--ink);border-radius:14px;background:#fff;padding:10px 12px;text-align:left;cursor:pointer}
+.mode b{display:block;font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-size:16px}
+.mode small{color:var(--muted);font-weight:700}
+.mode.on{background:#c7f9e5;box-shadow:3px 3px 0 var(--ink)}
+.art{position:relative;width:100%;max-width:520px;margin:auto}
+.art svg{width:100%;height:auto;display:block}
+.float{position:absolute;width:64px;height:64px;border:3px solid var(--ink);border-radius:18px;background:#fff;display:grid;place-items:center;font-size:30px;box-shadow:4px 4px 0 var(--ink);animation:float 4s ease-in-out infinite}
+.f1{top:2%;left:0}.f2{top:0;right:4%;animation-delay:-1s;background:#e4dcff}.f3{top:52%;left:-3%;animation-delay:-2s;background:#c7f9e5}.f4{top:44%;right:-3%;animation-delay:-3s;background:#ffe3d3}
+
+/* HUD */
+.hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:8px 18px;background:#fff;border-bottom:3px solid var(--ink);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font:700 21px Fredoka,ui-rounded,system-ui,sans-serif}
+.logo i{width:34px;height:34px;border:2.5px solid var(--ink);border-radius:10px;background:#ffd166;display:grid;place-items:center;font-style:normal;font-size:17px;transform:rotate(-6deg)}
+.player{display:flex;align-items:center;gap:9px;margin-left:6px}
+.av{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:23px;background:#ffd166;flex:none}
+.player b{display:block;font-size:14px;line-height:1.15}
+.player small{font-size:12px;color:var(--muted);font-weight:800}
+.spacer{flex:1}
+.stat{border:2.5px solid var(--ink);border-radius:12px;padding:2px 10px 3px;background:#fff8ec;text-align:center;min-width:70px}
+.stat small{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stat strong{font:700 18px Fredoka,ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stat.late{background:#ffe4e6;color:#9f1239}.stat.urgent strong{animation:pulse 1s infinite;color:#be123c}
+.minil{display:flex;gap:3px;justify-content:center}
+.minil b{width:19px;height:23px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;font:700 13px Fredoka,ui-rounded,system-ui,sans-serif;background:#fff}
+.minil b.got{background:#ffd166}
+.lcount{display:none}
+
+/* Carte */
+.view{max-width:1320px;margin:0 auto;padding:20px 18px 48px}
+.maphead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.maphead h2{font-size:34px}
+.pbar{height:18px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;width:min(340px,80vw);margin-bottom:4px}
+.pbar i{display:block;height:100%;background:repeating-linear-gradient(45deg,#4ade80 0 10px,#22c55e 10px 20px);transition:width .5s}
+.zones{display:grid;grid-template-columns:4fr 3fr 3fr;gap:18px}
+.zone{border:3px solid var(--ink);border-radius:22px;padding:14px;box-shadow:6px 6px 0 var(--ink)}
+.zone h3{font-size:16px;min-height:38px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-top:12px}
+.tile{position:relative;border:2.5px solid var(--ink);border-radius:16px;background:#fff;padding:12px 10px 10px;text-align:left;cursor:pointer;box-shadow:3px 3px 0 var(--ink);min-height:136px;display:flex;flex-direction:column;gap:3px;transition:transform .12s,box-shadow .12s}
+.tile:hover:not(:disabled){transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:6px 6px 0 var(--ink)}
+.tile .ico{font-size:32px;line-height:1.1}
+.tile .num{position:absolute;top:8px;right:10px;font:700 13px Fredoka,ui-rounded,system-ui,sans-serif;opacity:.55}
+.tile b{font:700 17px Fredoka,ui-rounded,system-ui,sans-serif}
+.tile small{font-size:11.5px;font-weight:700;color:#36334f;line-height:1.25}
+.tile.locked{background:#ecebf3;color:#8b89a3;cursor:not-allowed;box-shadow:none;border-style:dashed}
+.tile.locked small{color:#8b89a3}
+.tile.next{animation:bob 1.6s ease-in-out infinite}
+.tile .badge{position:absolute;top:-13px;left:10px;background:var(--ink);color:#fff;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:800}
+.stars{font-size:16px;letter-spacing:1px;color:var(--gold);-webkit-text-stroke:.7px var(--ink)}
+.tile .stars{margin-top:auto}
+.tile .lt{position:absolute;bottom:8px;right:8px;width:30px;height:34px;border:2.5px solid var(--ink);border-radius:8px;background:#ffd166;display:grid;place-items:center;font:700 18px Fredoka,ui-rounded,system-ui,sans-serif}
+.vaultcard{display:flex;align-items:center;gap:16px;margin:24px auto 0;max-width:760px;flex-wrap:wrap}
+.vico{font-size:50px}
+.minil.big b{width:30px;height:36px;font-size:18px}
+
+/* Salle */
+.roomtop{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.roomtop h2{font-size:28px;margin:3px 0 0}
+.roomgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:20px;align-items:start}
+.window{border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:6px 6px 0 var(--ink);overflow:hidden}
+.tbar{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--a);border-bottom:3px solid var(--ink);font-weight:800;font-size:13.5px}
+.dots{display:flex;gap:5px}.dots i{width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;background:#ff6b6b}.dots i:nth-child(2){background:#ffd166}.dots i:nth-child(3){background:#4ade80}
+.screen{padding:14px;background:#f4f5fb;min-height:420px}
+.wfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-top:3px solid var(--ink);background:#fff;font-size:13px;font-weight:800}
+.panel{border:3px solid var(--ink);border-radius:18px;background:#fff;box-shadow:6px 6px 0 var(--ink);padding:14px}
+.steps{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 12px}
+.steps span{border:2px solid var(--ink);border-radius:99px;padding:2px 9px;font-size:11.5px;font-weight:800;background:#fff}
+.steps .now{background:var(--a)}.steps .past{background:#d1fae5}
+.talk{display:flex;gap:9px;align-items:flex-start;margin-bottom:10px}
+.face{flex:none;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:24px;background:#ffe7c2}
+.face.aria{background:var(--a)}
+.say{background:#fff;border:2.5px solid var(--ink);border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.say small{display:block;font-weight:800;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.say.aria{background:#f5f3ff}
+.q{font:600 18px/1.25 Fredoka,ui-rounded,system-ui,sans-serif;margin:4px 0 10px}
+.opts{display:grid;gap:7px}
+.opt{display:flex;gap:9px;align-items:center;text-align:left;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:8px 10px;font-size:13.5px;cursor:pointer;line-height:1.3;transition:transform .1s}
+.opt:hover{transform:translateX(3px)}
+.opt b{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:7px;display:grid;place-items:center;font-size:12px;background:#fff}
+.opt.on{background:var(--a);box-shadow:3px 3px 0 var(--ink)}
+.opt.on b{background:var(--ink);color:#fff}
+.orow{display:flex;gap:6px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:6px 8px;margin-bottom:6px;background:#fff;font-size:13.5px}
+.orow .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;flex:none}
+.orow>span:nth-child(2){flex:1}
+.mrow{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;font-weight:700}
+.mrow select{font-size:12.5px;padding:6px;border-width:2px}
+.numin{display:flex;gap:10px;align-items:center}
+.numin input{font:700 24px Fredoka,ui-rounded,system-ui,sans-serif;width:150px;text-align:center}
+.numin span{font-weight:800;font-size:17px}
+.fb{border:2.5px solid;border-radius:14px;padding:10px 12px;margin-top:12px;font-size:14px;animation:pop .25s}
+.fb.ok{background:#dcfce7;border-color:#166534;color:#14532d}
+.fb.bad{background:#ffe4e6;border-color:#9f1239;color:#881337}
+.fb>b{font-family:Fredoka,ui-rounded,system-ui,sans-serif;font-size:17px;display:block;margin-bottom:3px}
+.hints{margin-top:10px;display:grid;gap:6px}
+.hint{background:#fef9c3;border:2px dashed #a16207;border-radius:12px;padding:8px 10px;font-size:13px;margin-top:6px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.slot{border:2.5px dashed #a3a1b8;border-radius:12px;padding:8px;font-size:12.5px;min-height:58px;color:#7c7a96;font-weight:800}
+.slot.got{border:2.5px solid var(--ink);background:#fff3c4;color:var(--ink);animation:pop .3s}
+.slot.got b{font-weight:700}
+.sat{display:flex;align-items:center;gap:9px;margin-top:14px;padding-top:12px;border-top:2px dashed #d4d2e4}
+.sat .emo{font-size:28px}
+.sat .bar{height:14px;border:2.5px solid var(--ink);border-radius:99px;overflow:hidden;background:#fff;margin-top:2px}
+.sat .bar i{display:block;height:100%;transition:width .4s}
+.sat small{font-weight:800;font-size:12px}
+.retenir{text-align:left;background:#f0fdf4;border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px;margin:12px 0}
+.retenir ul{margin:6px 0 0;padding-left:20px}.retenir li{margin:5px 0}
+
+/* Pièces à fouiller */
+.scene{position:relative;width:100%;aspect-ratio:16/10;border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:linear-gradient(to bottom,var(--wall) 0 62%,#1e1b4b 62% 62.9%,transparent 62.9%),var(--floor)}
+.d{position:absolute;border:2.5px solid var(--ink);pointer-events:none}
+.d-window{background:linear-gradient(135deg,#cdeeff 0 42%,#f1fbff 42% 52%,#cdeeff 52%);border-radius:6px;box-shadow:inset 0 0 0 5px #fff}
+.d-board{background:#d9a066;border-radius:6px;box-shadow:inset 0 0 0 5px #a86f3c}
+.d-counter{background:linear-gradient(#fff 0 16%,var(--a) 16%);border-radius:8px 8px 4px 4px}
+.d-desk{border:0}
+.d-desk::before{content:'';position:absolute;left:0;right:0;top:0;height:20%;background:#b07a4a;border:2.5px solid var(--ink);border-radius:6px}
+.d-desk::after{content:'';position:absolute;left:7%;right:7%;top:20%;bottom:0;border-left:6px solid var(--ink);border-right:6px solid var(--ink)}
+.d-shelf{background:repeating-linear-gradient(#f6e6cb 0 30%,#8a6a45 30% 34%);border-radius:4px}
+.d-lockers{background:repeating-linear-gradient(90deg,transparent 0 24%,#1e1b4b 24% 25.5%),repeating-linear-gradient(transparent 0 32%,#1e1b4b 32% 34%),#c9d3e6;border-radius:4px}
+.d-screen{background:#2b2a4a;border-radius:8px;box-shadow:inset 0 0 0 5px #4a4870}
+.d-flip{background:#fff;border-radius:4px;background-image:linear-gradient(transparent 78%,#e5e7eb 78%)}
+.d-poster{background:linear-gradient(var(--a) 0 35%,#fff 35%);border-radius:4px}
+.hs{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:4px;font-size:clamp(24px,3.4vw,42px);line-height:1;cursor:zoom-in;filter:drop-shadow(2px 3px 0 #1e1b4b45);transition:transform .15s;z-index:2}
+.hs:hover,.hs:focus-visible{transform:translate(-50%,-50%) scale(1.22) rotate(-5deg)}
+.hs.seen::after{content:'✓';position:absolute;right:-6px;top:-6px;font:800 10px Nunito,system-ui,sans-serif;background:#22c55e;color:#fff;border:2px solid var(--ink);border-radius:50%;width:17px;height:17px;display:grid;place-items:center}
+.hs.ring{animation:ring 1.3s infinite}
+.scenebar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:800;color:var(--muted)}
+@keyframes ring{0%,45%,100%{transform:translate(-50%,-50%)}10%,30%{transform:translate(-50%,-50%) rotate(-16deg) scale(1.1)}20%,40%{transform:translate(-50%,-50%) rotate(16deg) scale(1.1)}}
+@media(max-width:680px){.scene{aspect-ratio:4/3}}
+
+/* Applications simulées */
+.sheet{background:#fff;border:1.5px solid #d5d8e6;border-radius:12px;padding:12px}
+.sheet h3{font-size:15px}
+.paper{background:#fffbea;border:1.5px solid #e9d9a6;border-radius:10px;padding:11px;box-shadow:2px 3px 0 #0001;font-size:13.5px}
+.paper h3{font-size:14px}
+.pill{display:inline-block;border-radius:99px;padding:2px 8px;font-size:10.5px;font-weight:800;background:#e6e8f2;color:#3b3f5c}
+.pill.red{background:#ffe0e0;color:#a11}.pill.green{background:#d8f6e6;color:#16613a}
+.chathead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.queue{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
+.ticket{display:block;width:100%;text-align:left;border:1.5px solid #d5d8e6;background:#fff;border-radius:10px;padding:9px;margin-bottom:7px;cursor:pointer;font-size:13.5px}
+.ticket:hover,.ticket.on{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.ticket small{color:var(--muted)}
+.callface{background:linear-gradient(160deg,#2b2a6b,#4b3f9e);color:#fff;border-radius:14px;padding:16px 12px;text-align:center;border:2.5px solid var(--ink)}
+.callface .btn,.warehouse .btn,.mailnav .btn{color:var(--ink)}
+.callface .big{width:72px;height:72px;border-radius:50%;margin:8px auto;background:#ffe7c2;display:grid;place-items:center;font-size:40px;border:3px solid #fff}
+.wave{display:flex;justify-content:center;gap:4px;height:34px;align-items:center;margin:4px 0 10px}
+.wave i{width:4px;height:20px;background:#a5f3fc;border-radius:3px;animation:wave .9s infinite alternate}
+.wave i:nth-child(2n){animation-delay:.3s;height:28px}.wave i:nth-child(3n){animation-delay:.55s;height:12px}
+.chat{display:grid;grid-template-columns:120px 1fr;gap:10px}
+.contacts{background:#2d2a5e;color:#fff;border-radius:10px;padding:10px 8px;font-size:12px}
+.contacts .cur{background:#ffffff26;border-radius:6px;padding:7px 5px;margin:8px 0}
+.contacts button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff22;color:#fff;padding:7px 4px;cursor:pointer;font-size:12px}
+.msg{display:block;max-width:88%;text-align:left;background:#fff;border:1.5px solid #d9dcef;border-radius:14px 14px 14px 4px;padding:9px 11px;margin:8px 0;font-size:13.5px;cursor:pointer}
+.msg:hover{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.msg.me{background:#e4dcff;margin-left:auto;border-radius:14px 14px 4px 14px;cursor:default}
+.msg small{color:var(--muted)}
+.compose{border:1.5px dashed #b9bcd3;border-radius:10px;padding:8px;color:#8a8da6;font-size:12.5px;margin-top:8px}
+.crm{display:grid;grid-template-columns:86px minmax(0,1fr);padding:0;overflow:hidden}
+.crmside{background:#1d3a5f;color:#fff;padding:12px 8px;font-size:11px;display:grid;align-content:start;gap:14px}
+.crmmain{padding:12px;min-width:0}
+.tools{display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
+.tools input,.tools select{border-width:1.5px;border-color:#b8bfd3;padding:7px 9px;font-size:13px;flex:1;width:auto}
+.chk{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.tools .chk input{flex:none;width:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 6px;border-bottom:1px solid #e1e4ee;text-align:left;vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}
+tr.click{cursor:pointer}tr.click:hover,tr.click:focus{background:#eef6ff}
+.shophero{background:linear-gradient(110deg,#c9f7df,#f0fff7);border:1.5px solid #9fdcbc;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.shophero h3{font-size:22px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.product{background:#fff;border:1.5px solid #cfe3d8;border-radius:12px;padding:8px;text-align:left;cursor:pointer}
+.product:hover{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.product .pic{height:64px;background:#e9f7f0;border-radius:8px;display:grid;place-items:center}
+.product .pic svg{height:54px;width:76px}
+.product strong{display:block;font-size:13px;margin-top:5px}
+.price{font-weight:800;color:#0f7a54}
+.product small{display:block;font-size:11px;color:var(--muted)}
+.warehouse{background:linear-gradient(#5b4b3a,#3e342b);border:2.5px solid var(--ink);border-radius:14px;padding:12px;color:#fff}
+.rack{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;background:#2b2f3a;border:5px solid #8a7556;border-radius:6px;padding:10px}
+.parcel{padding:12px 6px 8px;background:linear-gradient(135deg,#e2b984,#b0824f);color:#3a2b1d;border:2px solid #3a2b1d;border-radius:4px;box-shadow:3px 4px 0 #0005;font:700 14px Fredoka,ui-rounded,system-ui,sans-serif;cursor:pointer;transition:transform .1s}
+.parcel:hover{transform:translateY(-3px) rotate(-1deg)}
+.parcel small{display:block;font:800 10px Nunito,system-ui,sans-serif}
+.parcel .barcode{display:block;height:14px;margin:6px 14%;background:repeating-linear-gradient(90deg,#2c2d2b 0 2px,transparent 2px 4px,#2c2d2b 4px 5px,transparent 5px 8px)}
+.tape{height:12px;margin-top:10px;background:repeating-linear-gradient(135deg,#ffd166 0 14px,#1e1b4b 14px 28px);border-radius:3px}
+.savbench{background:linear-gradient(#4b4658,#363244 72%,#8a6d4f 72%);border:2.5px solid var(--ink);border-radius:14px;padding:12px;display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
+.lampbtn{display:grid;place-items:center;gap:4px;background:#2d2a3a;border:2px dashed #b8b0cc;border-radius:12px;cursor:pointer;color:#fff;font-weight:800;padding:8px}
+.lampbtn:hover{border-style:solid;border-color:#ffd166}
+.lampbtn svg{height:110px;max-width:100%}
+.receipt{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#fffdf3;color:#41392d;padding:10px;border:1.5px solid #d9cfb5;border-radius:3px;box-shadow:3px 4px 0 #0002;cursor:pointer;text-align:left}
+.receipt:hover{border-color:var(--ink);transform:rotate(-1deg)}
+.receipt hr{border:0;border-top:1.5px dashed #988b77;margin:5px 0}
+.clubcard{background:linear-gradient(130deg,#6d3fa0,#2d1b4e 75%);border:2.5px solid var(--ink);border-radius:16px;padding:16px;cursor:pointer;color:#fff;text-align:left;box-shadow:4px 4px 0 var(--ink);min-height:140px;display:flex;flex-direction:column;gap:4px;transition:transform .15s}
+.clubcard:hover{transform:rotate(-1.5deg)}
+.clubcard h3{color:#ffd166;font-size:22px;letter-spacing:.06em;margin:0}
+.clubcard .pts{font:700 30px Fredoka,ui-rounded,system-ui,sans-serif;color:#fde68a;margin-top:auto}
+.sources{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.source{background:#fff;border:1.5px solid #c9d1e3;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.source:hover{border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.source .bb{background:#e5e9f3;padding:6px 9px;font-size:11px;color:#55607a;border-bottom:1.5px solid #c9d1e3}
+.source .pg{padding:10px;min-height:100px}
+.source strong{display:block;font-size:14px;margin:5px 0 3px}
+.source p{font-size:12.5px;margin:0 0 4px}
+.dash{background:#e9f7f5;border:1.5px solid #b5e0d8;border-radius:12px;padding:12px}
+.dash select{width:auto;border-width:1.5px;padding:5px 8px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px}
+.kpi{background:#fff;border:1.5px solid #b5e0d8;border-radius:10px;padding:9px;font-size:12px;text-align:left}
+button.kpi{cursor:pointer}button.kpi:hover{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.kpi b{display:block;font:700 24px Fredoka,ui-rounded,system-ui,sans-serif;color:#0f766e}
+.barrow{display:grid;grid-template-columns:130px 1fr 34px;gap:8px;align-items:center;width:100%;border:0;background:transparent;padding:6px 4px;text-align:left;font-size:12.5px;cursor:pointer;border-radius:8px}
+.barrow:hover{background:#eefaf7}
+.barrow i{height:16px;background:#d3ebe7;border-radius:5px;overflow:hidden;border:1.5px solid #9fcfc6}
+.barrow i b{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#5eead4)}
+.mail{display:grid;grid-template-columns:130px 1fr;gap:10px}
+.mailnav{background:#2f3561;color:#fff;border-radius:10px;padding:10px;font-size:12px}
+.mailnav p{padding:6px 2px;border-bottom:1px solid #ffffff22;margin:0}
+.mailmsg{display:block;width:100%;text-align:left;padding:9px 10px;background:#fff;border:1.5px solid #d6dbea;border-radius:10px;cursor:pointer;margin-bottom:7px;font-size:13px}
+.mailmsg:hover{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.mailmsg b{display:block}
+
+/* Fenêtres */
+.modal{position:fixed;inset:0;z-index:50;background:#1e1b4b8c;backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
+.mbox{width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:20px;animation:pop .28s cubic-bezier(.3,1.5,.6,1)}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:16px}
+.mhead h2{font-size:24px;margin:2px 0 0}
+.x{width:40px;height:40px;padding:0;border-radius:50%;flex:none}
+.docp{background:#fffdf3;border:2.5px solid var(--ink);border-radius:14px;padding:18px 16px 14px;position:relative;font-size:15.5px;line-height:1.6;white-space:pre-line}
+.docp .kind{position:absolute;top:-14px;left:14px;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:1px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.added,.nope{flex:1 1 100%;border:2.5px solid;border-radius:12px;padding:9px 12px;font-weight:800;animation:pop .25s}
+.added{border-color:#166534;background:#dcfce7;color:#14532d}
+.nope{border-color:#9f1239;background:#ffe4e6;color:#881337}
+.win{text-align:center}
+.bigstars{font-size:56px;letter-spacing:6px;margin:4px 0}
+.bigstars span{display:inline-block;color:#e2e0ee;-webkit-text-stroke:2px var(--ink);animation:starpop .5s both}
+.bigstars span.on{color:var(--gold)}
+.bigletter{width:86px;height:98px;margin:8px auto;border:3px solid var(--ink);border-radius:16px;background:#ffd166;box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;font:700 56px Fredoka,ui-rounded,system-ui,sans-serif;animation:flip .7s .3s both}
+.storyb{display:flex;gap:14px;align-items:flex-start}
+.ariabig{flex:none;width:78px;height:78px;border-radius:50%;border:3px solid var(--ink);background:#ffd166;display:grid;place-items:center;font-size:44px;animation:bob 2s infinite}
+.say.big{font-size:16px;padding:14px 16px;line-height:1.55}
+.dotsn{display:flex;gap:6px;justify-content:center;margin:16px 0 4px}
+.dotsn i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}.dotsn i.on{background:var(--ink)}
+.vaultv{max-width:780px;margin:10px auto;text-align:center}
+.vaultv .talk{text-align:left;max-width:600px;margin:12px auto}
+.slotsw{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:20px 0}
+.slotsw b{width:50px;height:60px;border:3px solid var(--ink);border-radius:12px;background:#fff;display:grid;place-items:center;font:700 30px Fredoka,ui-rounded,system-ui,sans-serif}
+.slotsw b.f{background:#ffd166;animation:pop .2s}
+.pool{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.pool button{width:56px;height:64px;font:700 30px Fredoka,ui-rounded,system-ui,sans-serif;border:3px solid var(--ink);border-radius:12px;background:#fff;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.pool button:hover:not(:disabled){transform:translateY(-3px)}
+.pool button:disabled{opacity:.2;box-shadow:none;cursor:default}
+.victory{max-width:760px;margin:20px auto;text-align:center;padding:34px 20px}
+.endstats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.endstats div{border:2.5px solid var(--ink);border-radius:14px;padding:8px 18px;background:#fff8ec;min-width:120px}
+.endstats b{display:block;font:700 28px Fredoka,ui-rounded,system-ui,sans-serif}
+.endstats small{font-weight:800;color:var(--muted)}
+.tablewrap{overflow:auto;border:2.5px solid var(--ink);border-radius:12px}
+.rtable th{background:#f4f2ff}
+.rtable td,.rtable th{font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;border-radius:14px;padding:10px 18px;font-weight:800;box-shadow:4px 4px 0 #ffd166;max-width:90vw;text-align:center}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:90;border:1.5px solid var(--ink);animation:fall 2.2s linear forwards;pointer-events:none}
+.shake{animation:shake .35s}
+@keyframes float{50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes wave{to{transform:scaleY(.35)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+@keyframes starpop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1)}}
+@media(max-width:1000px){.title{grid-template-columns:1fr}.zones{grid-template-columns:1fr}.roomgrid{grid-template-columns:1fr}.panel{order:-1}}
+@media(max-width:680px){.queue,.chat,.grid2,.savbench,.sources,.mail{grid-template-columns:1fr}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.avatars{grid-template-columns:repeat(4,1fr)}.crm{grid-template-columns:1fr}.crmside{display:none}.kpis{grid-template-columns:1fr 1fr}.hud{padding:8px}.minil{display:none}.lcount{display:block}.row2,.modes{grid-template-columns:1fr}.player small{display:none}.mrow{grid-template-columns:1fr}.barrow{grid-template-columns:95px 1fr 28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}.hud,.view,.title,.toast,.confetti{display:none!important}.modal{position:static;background:#fff;padding:0;backdrop-filter:none}.mbox{border:0;box-shadow:none;max-height:none;overflow:visible;width:100%;animation:none}.mbox .btn{display:none}.tablewrap{border:1px solid #999}textarea,select{border:1px solid #999}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px">Ce jeu a besoin de JavaScript pour fonctionner.</p></noscript>
+
+<section id="title" class="title">
+  <div>
+    <span class="tagc">🎓 Serious game · Seconde Métiers de la relation client</span>
+    <h1>Opération<br><span>NEXUS</span></h1>
+    <p class="lead">C’est ton premier jour de conseiller·ère relation client… et tout le système informatique plante !</p>
+    <p>Accueil, chat, CRM, e-shop, SAV, fidélité, veille : traite 10 situations client pour relancer le magasin NEXUS de Nancy.</p>
+    <div class="card" style="margin-top:18px">
+      <div class="row2">
+        <div class="field"><label for="student">Ton prénom et l’initiale de ton nom</label><input id="student" placeholder="Ex : Léa G" maxlength="40" autocomplete="off"></div>
+        <div class="field"><label for="cls">Classe</label><input id="cls" value="2MRC" maxlength="20"></div>
+      </div>
+      <div class="field"><span class="lbl">Choisis ton avatar</span><div class="avatars" id="avatars"></div></div>
+      <div class="field"><span class="lbl">Mode de jeu</span><div class="modes" id="modes"></div></div>
+      <div class="acts"><button class="btn go" onclick="start()">Commencer la mission →</button><button id="resume" class="btn hidden" onclick="resume()">↺ Reprendre ma partie</button></div>
+    </div>
+    <p class="tipline" style="margin-top:14px">🎓 Jeu conçu par <b>LEGER Isabelle</b>, enseignante en Éco-Gestion</p>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 400 380">
+      <ellipse cx="200" cy="352" rx="175" ry="16" fill="#1e1b4b" opacity=".13"/>
+      <rect x="60" y="120" width="280" height="226" rx="10" fill="#fff" stroke="#1e1b4b" stroke-width="5"/>
+      <rect x="95" y="66" width="210" height="60" rx="14" fill="#1e1b4b"/>
+      <text x="200" y="109" text-anchor="middle" font-family="Fredoka, ui-rounded, sans-serif" font-weight="700" font-size="36" fill="#ffd166" letter-spacing="5">NEXUS</text>
+      <g id="awning"></g>
+      <rect x="85" y="200" width="104" height="82" rx="8" fill="#c7f0ff" stroke="#1e1b4b" stroke-width="4"/>
+      <path d="M100 214l22-0M100 226l36 0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+      <text x="137" y="270" text-anchor="middle" font-size="30">🎧</text>
+      <rect x="214" y="200" width="100" height="146" rx="8" fill="#b9a5ff" stroke="#1e1b4b" stroke-width="4"/>
+      <g transform="translate(264 262)"><path d="M-15 -6v-10a15 15 0 0 1 30 0v10" fill="none" stroke="#1e1b4b" stroke-width="6"/><rect x="-23" y="-8" width="46" height="38" rx="8" fill="#ffd166" stroke="#1e1b4b" stroke-width="4"/><circle cy="7" r="5" fill="#1e1b4b"/><rect x="-2" y="8" width="4" height="12" fill="#1e1b4b"/></g>
+      <g transform="rotate(-10 200 312)"><rect x="34" y="298" width="332" height="28" fill="#ffd166" stroke="#1e1b4b" stroke-width="4"/><text x="200" y="318" text-anchor="middle" font-family="Fredoka, ui-rounded, sans-serif" font-weight="700" font-size="15" fill="#1e1b4b" letter-spacing="2">INCIDENT 50 · SYSTÈME VERROUILLÉ</text></g>
+    </svg>
+    <div class="float f1">📞</div><div class="float f2">💬</div><div class="float f3">🛒</div><div class="float f4">📦</div>
+  </div>
+</section>
+
+<header id="hud" class="hud hidden"></header>
+<main id="view" class="view hidden"></main>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal()"><div id="mbox" class="mbox"></div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='nexus-serious-2mrc-v2', DURATION=50*60*1000, WORD='CONSEILLER';
+const BLOCS=[
+ {t:'Intégrer la relation client dans un cadre omnicanal',c:'#ffe3d3'},
+ {t:'Assurer le suivi de la relation client',c:'#fff1c1'},
+ {t:'Collecter et exploiter l’information dans le cadre de la relation client',c:'#d6f5ee'}];
+const AVATARS=['🧑🏻‍💼','👩🏾‍💼','👨🏽‍💼','👩🏼‍💼','🧑🏿‍💼','👨🏻‍💼','🦊','🐼'];
+const MODES=[['chrono','⏱️ Mission','50 minutes chrono, comme en vrai.'],['libre','🧘 Entraînement','Sans chrono, à ton rythme.']];
+
+/* ====== LES 10 SERVICES ====== */
+const rooms=[
+{short:'Accueil',icon:'📞',color:'#ff9f7a',bloc:0,title:'Le standard sous tension',app:'NEXUS CONTACT · Console multicanale',comp:'Prendre contact',letter:'E',
+ who:['Mme Roy','👩🏻','Allô ? J’ai reçu le message pour retirer ma réservation, mais le casier ne s’ouvre pas ! Je suis devant, là…'],
+ aria:'Trois contacts arrivent en même temps : téléphone, accueil et chat. Consulte la file et la note de service avant de décider.',
+ where:'Clique sur chaque contact de la file puis sur « Consulter le contact ». Lis aussi la note de service.',
+ docs:[['call','Appel de Mme Roy','Réservation web R-814 : notification de retrait reçue, mais le casier est bloqué. La cliente est sur place et attend.','☎️ Appel entrant'],
+  ['note','Note de service','Priorités : 1) client bloqué sur place ; 2) visiteur à orienter ; 3) demande d’information sans urgence.\nAu téléphone : saluer, nommer l’enseigne, se présenter, écouter et annoncer la prise en charge. Ne jamais promettre un résultat non vérifié.','📌 Note interne']],
+ extra:{visit:['Visiteur à l’accueil','« Bonjour, où se trouvent les casiers de retrait, s’il vous plaît ? »','🚶 Accueil physique'],alex:['Chat · Alex','« Bonjour, quels sont vos horaires d’ouverture dimanche ? »','💬 Chat']},
+ tasks:[
+  {q:'Dans quel ordre prends-tu en charge les trois contacts ?',type:'order',opts:['💬 Chat : horaires de dimanche','🚶 Visiteur : orientation vers les casiers','☎️ Mme Roy : retrait bloqué sur place'],a:[2,1,0],
+   hint:['Qui risque de repartir mécontent si on le fait attendre ?','La note de service donne l’ordre exact des priorités.'],
+   ok:'Bonne priorisation : la cliente bloquée sur place passe d’abord, puis le visiteur (une réponse rapide suffit), enfin la question du chat, qui n’est pas urgente.'},
+  {q:'Quelle formule utilises-tu pour répondre au téléphone ?',type:'choice',opts:['NEXUS, votre numéro ?','Bonjour, NEXUS Nancy, {P} à votre écoute. Je vais vérifier votre réservation et la situation du casier.','Bonjour Madame, je vous garantis que le casier va s’ouvrir immédiatement.','Le retrait est en panne, contactez le site internet.'],a:1,
+   why:['Trop sec : pas de salutation, pas de présentation. La cliente ne se sent pas accueillie.','','Attention : on ne garantit jamais un résultat que l’on n’a pas encore vérifié.','La cliente n’a pas à régler le problème elle-même : c’est à toi de la prendre en charge.'],
+   hint:['Retrouve les étapes de la note : saluer, nommer l’enseigne, se présenter, écouter, annoncer la prise en charge.','Élimine les réponses qui promettent un résultat ou qui renvoient la cliente ailleurs.'],
+   ok:'Cette formule salue, nomme l’enseigne, te présente et annonce une action concrète, sans promesse impossible.'}],
+ recap:['<b>Prioriser</b> : un client bloqué sur place passe avant une demande d’information sans urgence.','<b>Formule d’accueil</b> : saluer, nommer l’enseigne, se présenter, se rendre disponible.','<b>Ne pas promettre</b> ce qui n’a pas été vérifié.']},
+
+{short:'Chat',icon:'💬',color:'#c3b2ff',bloc:0,title:'La conversation fragmentée',app:'NEXUS CHAT · Bureau de conseil',comp:'Identifier le besoin',letter:'L',
+ who:['Noé','🧑🏾','Salut ! Je cherche un cadeau pour ma sœur… vous pouvez m’aider ?'],
+ aria:'Lis tous les messages de Noé, même les plus anciens. Repère ses critères avant de lui poser une question.',
+ where:'Les messages de Noé sont cliquables dans la conversation.',
+ docs:[['chat1','Message de Noé · 09:41','Je cherche un cadeau pour ma sœur. Elle prend le bus tous les jours, elle écoute de la musique sur son smartphone et elle préfère le sans-fil.','💬 Message client'],
+  ['chat2','Message de Noé · 09:43','Je préfère rester sous les 45 € maximum. Et il me le faut aujourd’hui : c’est son anniversaire ce soir !','💬 Message client']],
+ extra:{typing:['Notification','Noé est toujours connecté. Aucun nouveau message.','🔔 Système'],c110:['Client 110','Conversation clôturée hier : question sur un remboursement.','💬 Archive'],c132:['Client 132','Conversation en attente : demande de catalogue.','💬 Archive']},
+ tasks:[
+  {q:'Sélectionne les cinq critères que Noé a réellement exprimés.',type:'multi',opts:['Cadeau pour sa sœur','Utilisation dans le bus','Sans fil','45 € maximum','Disponible aujourd’hui','Autonomie de 12 h minimum','Marque imposée'],a:[0,1,2,3,4],
+   hint:['Relis les deux messages de Noé en entier.','Noé n’a parlé ni d’autonomie, ni de marque.'],
+   ok:'Tu as relevé uniquement ce que le client a dit, sans rien inventer : c’est la base de la découverte du besoin.'},
+  {q:'Quelle question poses-tu pour obtenir une information nouvelle ?',type:'choice',opts:['Vous avez 45 €, c’est bien cela ?','Elle prend le bus tous les jours ?','Quelle autonomie souhaite-t-elle pour ses trajets et son utilisation quotidienne ?','Elle veut du sans-fil, oui ou non ?'],a:2,
+   why:['Question fermée sur une information déjà donnée : Noé a déjà précisé son budget.','Noé l’a déjà dit : tu donnerais l’impression de ne pas avoir lu ses messages.','','Question fermée et répétitive : le sans-fil est déjà connu.'],
+   hint:['Une question ouverte ne se répond pas par « oui » ou « non ».','Cherche le critère que Noé n’a pas encore précisé.'],
+   ok:'C’est une question ouverte qui porte sur un critère encore inconnu (l’autonomie) : elle fait avancer la découverte du besoin.'}],
+ recap:['<b>Écouter avant de proposer</b> : lister les critères exprimés par le client, sans en inventer.','<b>Question ouverte</b> : on ne peut pas y répondre par oui ou non, elle fait parler le client.','<b>Ne pas reposer</b> une question dont on connaît la réponse : on peut reformuler pour vérifier.']},
+
+{short:'CRM',icon:'🗂️',color:'#8ccaff',bloc:0,title:'Les identités croisées',app:'NEXUS CRM · Base clients',comp:'Identifier le client et ses caractéristiques',letter:'R',
+ who:['Samira Benali','👩🏽','Bonjour ! J’ai réservé un produit sur votre site, je viens le retirer. Ma référence se termine par 318.'],
+ aria:'Attention aux homonymes ! Utilise les filtres du CRM pour isoler la bonne fiche, puis vérifie la procédure de retrait.',
+ where:'Le bouton « Demande entrante » en haut du CRM, puis les filtres (nom, fin de référence, canal) et la bonne fiche.',
+ docs:[['request','Demande entrante','« Je suis Samira Benali. Ma référence se termine par 318. J’ai réservé sur le site et je viens retirer mon produit en magasin aujourd’hui. »','🛎️ Demande à l’accueil'],
+  ['crm42','Fiche C-42 · Samira Benali','Réservation W-318 · Canal : Web → magasin · Statut : prête à retirer · Produit : écouteurs Echo Mini · Retrait prévu aujourd’hui.\nProcédure : vérifier le nom et la référence de réservation, puis le statut dans le CRM avant toute remise.','🗂️ Fiche client']],
+ extra:{},
+ tasks:[
+  {q:'Quelle fiche CRM correspond à la cliente ?',type:'choice',opts:['C-17','C-42','C-53','C-68','C-81'],a:1,
+   why:['Référence 731 et achat déjà terminé : ce n’est pas cette réservation.','','Prénom différent (Sarah) et demande par téléphone.','Bonne référence, mais livraison à domicile : la cliente vient retirer en magasin.','Nom différent : Bernard, et non Benali.'],
+   hint:['Utilise les filtres : nom, fin de référence 318, puis canal.','Samira a réservé sur le site pour retirer en magasin : canal « Web → magasin ».'],
+   ok:'C-42 est la seule fiche qui croise le bon nom, la bonne référence et le bon canal.'},
+  {q:'Quelles vérifications fais-tu avant de remettre le produit ?',type:'multi',opts:['Nom associé à la réservation','Référence de réservation','Statut du retrait dans le CRM','Solde bancaire','Mot de passe du compte client','Situation familiale'],a:[0,1,2],
+   hint:['Relis la procédure écrite dans la fiche client.','Ne garde que les données utiles au retrait ; les autres sont personnelles et inutiles ici.'],
+   ok:'Nom, référence et statut suffisent. Demander d’autres données personnelles serait inutile et intrusif.'}],
+ recap:['<b>Le CRM</b> (gestion de la relation client) centralise les informations sur chaque client.','<b>Homonymes</b> : croiser plusieurs critères (nom, référence, canal) pour identifier le bon client.','<b>Données personnelles</b> : ne demander que ce qui est nécessaire (principe de minimisation du RGPD).']},
+
+{short:'E-shop',icon:'🛒',color:'#7ee8b0',bloc:0,title:'Le catalogue en rupture',app:'NEXUS SHOP · Boutique en ligne',comp:'Proposer une solution adaptée au parcours client',letter:'C',
+ who:['Noé','🧑🏾','J’ai réfléchi : il faut au moins 8 h d’autonomie. Et avec la protection de transport, je ne dois pas dépasser 45 € en tout !'],
+ aria:'Filtre le catalogue (budget, type, retrait en magasin) et ouvre la fiche qui respecte TOUS les critères. Calcule ensuite le coût total.',
+ where:'Le bouton « Demande client » dans la bannière, puis les fiches produits du catalogue.',
+ docs:[['shopreq','Demande de Noé','Écouteurs sans fil · autonomie minimale 8 h · retrait en magasin aujourd’hui · budget total 45 €, protection de transport comprise (6 €).','🛒 Demande client'],
+  ['shopEcho','Fiche produit · Echo Mini','34 € · Bluetooth (sans fil) · Autonomie 10 h · 2 en stock en magasin · Retrait possible aujourd’hui · Protection de transport compatible : 6 €.','🎧 Fiche produit']],
+ extra:{},
+ tasks:[
+  {q:'Combien Noé paiera-t-il au total pour la solution adaptée ?',type:'number',unit:'€',a:40,
+   traps:{'34':'Tu as oublié la protection de transport (6 €).','48':'Beat Lite + protection = 48 € : ça dépasse le budget de 45 €.','41':'Air Go n’a que 6 h d’autonomie : il en faut 8 au minimum.','45':'Pulse One + protection = 45 €… mais il est en rupture en magasin !'},
+   hint:['Filtre : ≤ 45 €, sans fil, retrait. Vérifie ensuite l’autonomie (8 h minimum).','Le seul produit qui convient coûte 34 € ; ajoute la protection.'],
+   ok:'Echo Mini (34 €) + protection (6 €) = 40 €. Pulse One est en rupture, Air Go n’a que 6 h d’autonomie et Beat Lite dépasse le budget (42 + 6 = 48 €).'},
+  {q:'Remets dans l’ordre le parcours « click & collect » de Noé.',type:'order',opts:['Présenter la référence et retirer le produit','Réserver en ligne','Recevoir la confirmation que la commande est prête','Préparation de la commande par le magasin'],a:[1,3,2,0],
+   hint:['Tout commence sur le site internet.','Le client ne se déplace qu’après avoir reçu la confirmation.'],
+   ok:'Réserver en ligne → préparation en magasin → confirmation → retrait : un parcours omnicanal qui combine le web et le magasin.'}],
+ recap:['<b>Click & collect</b> : le client commande ou réserve en ligne, puis retire en magasin.','<b>Solution adaptée</b> : vérifier chaque critère (caractéristiques, budget, disponibilité).','<b>Coût total</b> = prix du produit + options ou services ajoutés.']},
+
+{short:'Logistique',icon:'📦',color:'#ffd166',bloc:1,title:'Le colis introuvable',app:'NEXUS TRACK · Entrepôt et expédition',comp:'Gérer le suivi de la demande',letter:'I',
+ who:['M. Diallo','👨🏿','Bonjour, ma commande NC-508 devait arriver aujourd’hui. Où est mon colis ? Répondez-moi par e-mail, s’il vous plaît.'],
+ aria:'Relève la référence sur le ticket client, retrouve le bon colis dans les rayonnages et lis son suivi en entier.',
+ where:'Le bouton « Ticket client » au-dessus des rayonnages, puis le colis qui porte la bonne référence.',
+ docs:[['trackreq','Ticket client','Commande NC-508 de M. Diallo · livraison annoncée aujourd’hui. Le client demande où en est son colis et souhaite une réponse par e-mail.','🎫 Ticket'],
+  ['track508','Suivi NC-508','Hier 15:10 : commande préparée.\nAujourd’hui 08:40 : remise au transporteur.\n11:20 : retard signalé (incident de tri).\n12:05 : nouvelle estimation : demain entre 14 h et 18 h.','🚚 Suivi transport']],
+ extra:{},
+ tasks:[
+  {q:'Quel statut enregistres-tu dans le dossier ?',type:'choice',opts:['En préparation, livraison aujourd’hui','Expédiée, retard de tri, livraison estimée demain 14 h–18 h','Livrée demain, c’est certain','Annulée à la demande du client'],a:1,
+   why:['La commande n’est plus en préparation : elle a été remise au transporteur à 08:40.','','Une estimation n’est pas une certitude : on ne promet pas ce que le transporteur n’a pas confirmé.','Aucune annulation n’apparaît dans le suivi.'],
+   hint:['Lis le dernier événement du suivi NC-508.','Le statut doit indiquer l’étape actuelle ET la nouvelle estimation.'],
+   ok:'Statut exact et prudent : la commande est expédiée, un incident est signalé et la livraison est seulement estimée.'},
+  {q:'Sélectionne les quatre informations à noter dans le suivi du dossier.',type:'multi',opts:['Référence NC-508','Incident de tri signalé','Nouvelle estimation de livraison','Action : informer par e-mail et suivre','Remboursement promis','Opinion personnelle sur le transporteur'],a:[0,1,2,3],
+   hint:['Un collègue doit pouvoir reprendre le dossier sans rappeler le client.','Écarte ce qui n’est pas factuel ou pas prévu par la procédure.'],
+   ok:'Des informations factuelles et une action prévue : n’importe quel collègue peut reprendre le dossier.'}],
+ recap:['<b>Suivre une demande</b> : consulter l’historique complet avant de répondre.','<b>Informer avec exactitude</b> : une estimation n’est pas une promesse.','<b>Tracer</b> : référence, faits, action prévue, pour assurer la continuité du service.']},
+
+{short:'SAV',icon:'🔧',color:'#ffa8bf',bloc:1,title:'Le diagnostic contesté',app:'NEXUS SAV · Atelier de traitement',comp:'Satisfaire le client',letter:'N',
+ who:['Mme Lopez','👩🏼','J’ai acheté cette lampe hier et elle ne s’allume pas ! Je suis vraiment déçue.'],
+ aria:'Examine le produit retourné, retrouve le ticket qui correspond exactement (référence ET numéro de série), puis applique la procédure.',
+ where:'La lampe sur l’établi, puis les tickets d’achat en dessous.',
+ docs:[['lamp','Constat sur le produit','Lampe Luna · référence LUN-204 · numéro de série 9K31.\nLa cliente indique qu’elle ne s’allume pas. Défaut constaté lors du contrôle au SAV.','🔍 Constat SAV'],
+  ['receipt','Ticket d’achat 00891','Hier · Lampe Luna LUN-204 · série 9K31 · 39,90 €.\nPreuve d’achat concordante avec le produit retourné.','🧾 Ticket de caisse']],
+ extra:{proc:['Procédure atelier','1. Écouter et reformuler.\n2. Vérifier la preuve d’achat et le défaut.\n3. Enregistrer et transmettre au SAV.\n4. Annoncer la suite donnée, sans promettre de remboursement immédiat.','📋 Procédure']},
+ tasks:[
+  {q:'Quelle réponse adresses-tu à Mme Lopez ?',type:'choice',opts:['Vous avez sûrement mal utilisé le produit.','Je comprends votre déception. La référence correspond au ticket et le défaut est constaté. J’enregistre votre réclamation pour examiner la solution applicable.','Je vous rembourse tout de suite, pas besoin d’enregistrer.','Appelez le fabricant, nous ne pouvons rien faire.'],a:1,
+   why:['Accuser la cliente est contraire à l’attitude professionnelle, d’autant que le défaut a été constaté.','','La procédure exclut un remboursement immédiat sans enregistrement.','Le magasin prend en charge la réclamation : on ne renvoie pas la cliente.'],
+   hint:['Une bonne réponse montre de l’empathie ET respecte la procédure.','Consulte la procédure affichée sur l’établi.'],
+   ok:'Empathie, vérification et action : la cliente se sent écoutée et sait ce qui va se passer.'},
+  {q:'Remets les étapes de traitement de la réclamation dans l’ordre.',type:'order',opts:['Annoncer la suite donnée','Enregistrer et transmettre','Vérifier l’achat et le défaut','Écouter et reformuler'],a:[3,2,1,0],
+   hint:['La première étape concerne la cliente, pas le produit.','La procédure de l’atelier donne l’ordre.'],
+   ok:'Écouter → vérifier → enregistrer → annoncer : une méthode qui rassure le client et protège l’entreprise.'}],
+ recap:['<b>Réclamation</b> : écouter et reformuler, vérifier, enregistrer et transmettre, annoncer la suite.','<b>Empathie</b> : reconnaître l’émotion du client, sans l’accuser.','<b>Respecter la procédure</b> : pas de promesse hors cadre.']},
+
+{short:'Fidélité',icon:'💳',color:'#e3b5ff',bloc:1,title:'Le compte points verrouillé',app:'NEXUS CLUB · Caisse et fidélité',comp:'Fidéliser le client',letter:'S',
+ who:['Jade','👩🏻‍🦰','J’ai ma carte NEXUS Club ! J’ai combien de points avec mes achats d’aujourd’hui ?'],
+ aria:'Ouvre le compte de Jade et le ticket détaillé. Applique les règles du programme pour calculer son nouveau solde.',
+ where:'La carte NEXUS Club et le bouton « Ouvrir le ticket détaillé » de la caisse.',
+ docs:[['club','Compte de Jade','Solde avant achat : 71 points · aucun bon déjà utilisé · e-mails promotionnels : non souscrits.','💳 Compte fidélité'],
+  ['basket','Ticket détaillé et règles du Club','Enceinte 24 € (éligible) · carte cadeau 15 € (non éligible) · écouteurs 18 € (éligibles) · remise de 5 € sur les écouteurs.\nRègle : 1 € payé sur un article éligible = 1 point. À 100 points, un bon de 5 € devient disponible.','🧾 Ticket de caisse']],
+ extra:{},
+ tasks:[
+  {q:'Quel sera le nouveau solde de points de Jade ?',type:'number',unit:'points',a:108,
+   traps:{'123':'La carte cadeau n’est pas éligible : elle ne rapporte pas de points.','113':'N’oublie pas de déduire la remise de 5 € sur les écouteurs.','128':'Carte cadeau exclue et remise à déduire !','37':'37, ce sont les points gagnés aujourd’hui. Ajoute le solde de départ.'},
+   hint:['Seuls les euros payés sur des articles éligibles rapportent des points.','Enceinte 24 + écouteurs (18 − 5)… puis ajoute le solde de départ.'],
+   ok:'Points gagnés : 24 + 13 = 37. Nouveau solde : 71 + 37 = 108 points. Le bon de 5 € est débloqué !'},
+  {q:'Que proposes-tu à Jade ?',type:'choice',opts:['Vous avez 108 points et un bon de 5 € disponible. Si vous le souhaitez, vous pouvez aussi recevoir nos offres par e-mail.','Vous devez vous inscrire aux e-mails pour débloquer votre bon.','Votre carte cadeau vous rapporte aussi des points.','Votre bon est bloqué parce que vous avez eu une remise.'],a:0,
+   why:['','L’inscription aux e-mails ne peut pas être imposée : le consentement doit rester un choix libre.','Faux : les cartes cadeaux sont exclues du programme.','Faux : le règlement ne prévoit pas cette exclusion. La remise réduit seulement les points gagnés.'],
+   hint:['Relis les règles du programme sur le ticket.','La bonne proposition valorise l’avantage et laisse le choix pour les e-mails.'],
+   ok:'Tu valorises l’avantage gagné et tu proposes les e-mails sans les imposer : la cliente garde le choix.'}],
+ recap:['<b>Programme de fidélité</b> : récompenser les achats pour donner envie au client de revenir.','<b>Calcul des points</b> : appliquer le règlement (articles exclus, remises déduites).','<b>Consentement</b> : l’inscription aux communications commerciales se propose, elle ne s’impose pas.']},
+
+{short:'Veille',icon:'🔎',color:'#a9bcff',bloc:2,title:'Les sources contradictoires',app:'NEXUS RADAR · Navigateur de veille',comp:'Assurer la veille informationnelle et commerciale',letter:'E',
+ who:['Karim, responsable','🧔🏽','Un client affirme que l’Echo Mini est bien moins cher ailleurs. Tu peux vérifier avec des sources fiables ?'],
+ aria:'Inspecte les quatre sources. Compare l’origine, la date, la référence et le prix. Ne garde que les sources fiables et comparables.',
+ where:'Les quatre pages ouvertes dans le navigateur de veille.',
+ docs:[['sourceA','Site officiel SONIK','Echo Mini EM-10 : 31 € · retrait aujourd’hui · stock affiché : 4 · mise à jour aujourd’hui à 09:15.','🌐 Source A'],
+  ['sourceC','Catalogue officiel NEXUS','Echo Mini EM-10 : 34 € · retrait aujourd’hui · stock affiché : 2 · mise à jour aujourd’hui à 08:12.','🌐 Source C']],
+ extra:{srcB:['Source B · forum','« Tout est à moitié prix ailleurs ! »\nAucun produit précisé · auteur anonyme · publié il y a 9 mois.','🌐 Source B'],srcD:['Source D · capture d’écran','« 25 € » affiché.\nAucune enseigne identifiable · aucune référence produit · date inconnue.','🌐 Source D']},
+ tasks:[
+  {q:'Quelles sources permettent une comparaison actuelle et vérifiable ?',type:'multi',opts:['A · Site officiel SONIK','B · Avis anonyme sur un forum','C · Catalogue officiel NEXUS','D · Capture d’écran non datée'],a:[0,2],
+   hint:['Pour chaque source : qui l’a publiée ? quand ? quelle référence ?','Une source anonyme ou non datée n’est pas vérifiable.'],
+   ok:'A et C sont identifiées, datées du jour et portent sur la même référence (EM-10) : elles sont comparables.'},
+  {q:'Quel est l’écart de prix entre les deux offres comparables ?',type:'number',unit:'€',a:3,
+   traps:{'9':'Le prix de 25 € vient de la capture d’écran, qui n’est pas fiable.','-3':'Un écart de prix s’exprime en valeur positive : 34 − 31.'},
+   hint:['Ne compare que les deux sources fiables.','Fais la différence entre le prix NEXUS et le prix SONIK.'],
+   ok:'34 − 31 = 3 € : le concurrent est 3 € moins cher sur la même référence, le même jour. Information utile à transmettre au responsable.'}],
+ recap:['<b>Source fiable</b> : auteur identifié, date récente, information précise (référence exacte).','<b>Comparer ce qui est comparable</b> : même produit, même date, mêmes conditions.','<b>Veille commerciale</b> : surveiller les prix et les offres des concurrents pour conseiller et réagir.']},
+
+{short:'Qualité',icon:'📊',color:'#6ee6d6',bloc:2,title:'L’anomalie des indicateurs',app:'NEXUS INSIGHTS · Tableau de bord',comp:'Traiter et exploiter l’information',letter:'O',
+ who:['Karim, responsable','🧔🏽','Les réclamations s’accumulent… Analyse le tableau de bord et dis-moi sur quoi agir en priorité.'],
+ aria:'Ouvre le rapport de la semaine S2 et le détail du motif dominant. Compare ensuite avec S1 grâce au sélecteur de période.',
+ where:'La case « Total réclamations » (en S2) et la première barre du graphique. Essaie aussi la période S1.',
+ docs:[['weekly','Rapport hebdomadaire · S2','Retards de retrait : 16 · erreurs de prix : 8 · produits abîmés : 4 · informations manquantes : 12.\nTotal : 40 réclamations.','📄 Rapport'],
+  ['trend','Détail · retards de retrait','Semaine S1 : 10 retards sur 40 réclamations.\nSemaine S2 : 16 retards sur 40 réclamations.\nLe responsable veut agir sur le motif dominant et limiter son aggravation.','📈 Évolution']],
+ extra:{s1:['Rapport hebdomadaire · S1','Retards de retrait : 10 · erreurs de prix : 12 · produits abîmés : 8 · informations manquantes : 10.\nTotal : 40 réclamations.','📄 Rapport']},
+ tasks:[
+  {q:'Quelle part (en %) des réclamations de S2 concerne les retards de retrait ?',type:'number',unit:'%',a:40,
+   traps:{'16':'16 est un nombre de réclamations, pas un pourcentage.','0.4':'Presque ! Multiplie par 100 pour obtenir un pourcentage.','25':'25 % correspond à S1 (10 ÷ 40). Utilise les chiffres de S2.','60':'60 % est le taux d’évolution des retards entre S1 et S2, pas leur part en S2.'},
+   hint:['Combien de retards en S2 ? Sur combien de réclamations au total ?','Part = (retards ÷ total) × 100.'],
+   ok:'16 ÷ 40 × 100 = 40 % : quatre réclamations sur dix concernent les retards de retrait.'},
+  {q:'Quelle action proposes-tu au responsable ?',type:'choice',opts:['Réorganiser la préparation des retraits et surveiller les alertes : les retards passent de 10 à 16 et deviennent le premier motif.','Supprimer les sacs de caisse : ils sont sûrement la cause.','Agir uniquement sur les produits abîmés, qui dominent les réclamations.','Ne rien faire : les retards ont diminué.'],a:0,
+   why:['','Aucune donnée ne relie les sacs aux réclamations : on ne décide pas sans preuve.','Faux : les produits abîmés sont le motif le moins fréquent (4).','Faux : les retards augmentent (10 → 16).'],
+   hint:['Passe la période sur S1 pour comparer.','Quel motif augmente ET domine en S2 ?'],
+   ok:'Ta décision s’appuie sur les données : le motif dominant est aussi celui qui progresse le plus.'}],
+ recap:['<b>Part en %</b> = (effectif d’une catégorie ÷ total) × 100.','<b>Taux d’évolution</b> = (valeur finale − valeur initiale) ÷ valeur initiale × 100. Ici : (16 − 10) ÷ 10 × 100 = +60 %.','<b>Décider avec des données</b> : agir en priorité sur le motif dominant.']},
+
+{short:'Diffusion',icon:'✉️',color:'#ffbd7a',bloc:2,title:'Le dernier message',app:'NEXUS MAIL · Messagerie et annuaire',comp:'Diffuser l’information',letter:'L',
+ who:['Service logistique','👷🏽','Alerte ! Le site affiche 5 casques Pulse One… mais nos étagères sont vides. Et Mme Roy en a réservé un !'],
+ aria:'Lis l’alerte et l’annuaire. Chaque information doit partir vers le bon destinataire, et les données de la cliente doivent rester protégées.',
+ where:'L’e-mail prioritaire de la boîte de réception et le bouton « Annuaire ».',
+ docs:[['alert','Alerte interne · Stock','Le site annonce 5 casques Pulse One en stock alors que le stock physique est de 0. Mme Roy a une réservation en cours sur ce produit. Aucun réapprovisionnement n’est confirmé.','🚨 Alerte'],
+  ['directory','Annuaire et règles de diffusion','E-commerce : correction du site.\nAccueil / retrait : organisation des retraits.\nCliente : information individuelle.\nCommunication : publications générales, sans nom ni référence client.','📇 Annuaire']],
+ extra:{planning:['Planning équipe','Réunion d’équipe demain à 9 h. Aucun lien avec l’anomalie.','✉️ E-mail'],news:['Newsletter mensuelle','Campagne générale du mois. Aucune information sur le stock Pulse One.','✉️ E-mail']},
+ tasks:[
+  {q:'Associe chaque action au bon destinataire.',type:'match',rows:['Corriger le stock affiché sur le site','Alerter le point retrait','Informer Mme Roy','Publier une information générale'],opts:['Mme Roy · e-mail individuel','E-commerce · ticket interne','Équipe retrait · message interne','Communication · publication sans nom'],a:[1,2,0,3],
+   hint:['L’annuaire indique qui fait quoi.','Une information qui contient le nom d’une cliente ne va jamais dans une publication.'],
+   ok:'Chaque information va à la personne qui peut agir, par le canal adapté.'},
+  {q:'Quel message individuel envoies-tu à Mme Roy ?',type:'choice',opts:['Bonjour Madame Roy, une anomalie de stock concerne votre réservation Pulse One. Nous vérifions les solutions possibles et revenons vers vous rapidement. Veuillez nous excuser pour la gêne occasionnée.','Bonjour, votre casque sera disponible demain, c’est certain.','Publication publique : « Mme Roy, réservation bloquée ».','Plus de stock. Voyez avec un autre magasin.'],a:0,
+   why:['','Ne promets pas de date : aucun réapprovisionnement n’est confirmé.','Interdit : on ne publie jamais le nom d’une cliente ni sa situation.','Trop sec, sans excuses ni solution : la cliente risque de ne pas revenir.'],
+   hint:['Un bon message : contexte, action en cours, excuses.','Élimine les promesses non confirmées et toute diffusion publique de données personnelles.'],
+   ok:'Message clair, honnête et personnel : la cliente est informée sans fausse promesse, et ses données restent protégées.'}],
+ recap:['<b>Bon destinataire, bon canal</b> : chaque information va à qui peut agir.','<b>Données personnelles</b> : jamais de nom ni de référence client dans une communication publique.','<b>Message client</b> : informer, annoncer l’action en cours, s’excuser, sans promesse non confirmée.']}
+];
+const clients=[['C-17','Samira Benali','731','Magasin','Achat terminé'],['C-42','Samira Benali','318','Web → magasin','Prête à retirer'],['C-53','Sarah Benali','318','Téléphone','Devis en attente'],['C-68','Samira Benali','318','Web → domicile','Expédiée'],['C-81','Samira Bernard','318','Web → magasin','Prête à retirer'],['C-92','Sami Benali','481','Web → magasin','En préparation'],['C-104','Samira Benali','813','Web → magasin','Annulée']];
+const products=[['Pulse One',39,'Sans fil',12,0],['Echo Mini',34,'Sans fil',10,2],['Studio Max',49,'Sans fil',18,5],['Cable Pop',19,'Filaire',0,8],['Air Go',35,'Sans fil',6,4],['Beat Lite',42,'Sans fil',9,3]];
+/* ====== LES PIÈCES À FOUILLER ======
+   hs = [objet, x %, y %, action, nom de l’objet, sonne ?]
+   action : 'app' (ouvre le logiciel) · 'doc:id' (document clé ou leurre) · 'empty:texte' (rien d’utile) */
+const FLOORS={wood:'repeating-linear-gradient(90deg,#ecd3ab 0 9%,#d9b98b 9% 9.4%)',concrete:'repeating-linear-gradient(90deg,#d5d8e0 0 12%,#bfc3ce 12% 12.4%)'};
+const SCENES=[
+{place:'Accueil du magasin',wall:'#ffe3d3',floor:'wood',
+ aria:'Le téléphone sonne, un visiteur attend et le chat clignote ! Fouille l’accueil pour comprendre chaque demande avant de décider.',
+ where:'Le téléphone qui sonne et le tableau d’affichage.',
+ deco:[['window',5,10,17,30],['board',30,7,17,26],['lockers',75,14,21,48],['counter',22,52,48,24]],
+ hs:[['☎️',30,49,'doc:call','Téléphone du comptoir',1],['📝',38,20,'doc:note','Tableau d’affichage'],['🖥️',50,43,'app','Ordinateur de l’accueil'],['🧍🏽',88,74,'doc:visit','Visiteur'],['🔒',86,37,'empty:Casier n°12 : voyant rouge, la porte reste bloquée.','Casiers de retrait'],['🪴',9,78,'empty:Une plante verte… rien à signaler.','Plante'],['☕',62,49,'empty:Un café encore chaud. Pas d’indice ici.','Tasse'],['🗑️',18,88,'doc:flyer','Corbeille'],['🕐',61,16,'empty:L’horloge indique 10 h 05.','Horloge']],
+ extra:{flyer:['Prospectus froissé','Ancien prospectus : « Soldes d’été, −20 % sur l’audio ». L’offre est terminée.','📄 Prospectus'],roycall:['Ligne 1 · appel en attente','Une cliente patiente sur la ligne du comptoir. Décroche le téléphone pour prendre l’appel.','☎️ Standard',false]}},
+{place:'Bureau de conseil',wall:'#ece6ff',floor:'wood',
+ where:'Un message est dans l’ordinateur ; l’autre a été noté à la main sur le bureau.',
+ deco:[['window',72,8,20,30],['poster',40,9,13,24],['desk',8,50,64,30],['shelf',82,40,14,36]],
+ hs:[['🖥️',34,42,'app','Ordinateur'],['🗒️',51,48,'doc:chat2','Post-it sur le bureau'],['🎧',19,47,'empty:Un casque audio de démonstration.','Casque'],['☕',63,47,'empty:Un café froid. Rien d’utile.','Tasse'],['📚',89,52,'doc:cata','Étagère'],['🗑️',6,86,'doc:draft','Corbeille'],['🖼️',46,21,'empty:Affiche : « Le client au cœur de nos priorités ».','Affiche'],['🪴',93,86,'empty:Une plante… rien à signaler.','Plante']],
+ extra:{cata:['Catalogue audio','Catalogue papier : 12 références d’écouteurs et d’enceintes.','📚 Catalogue'],draft:['Brouillon froissé','Notes sur un autre client : « M. Petit, enceinte pour la cuisine ».','🗑️ Brouillon'],noecall:['Message de Noé · 09:45','« J’ai déjà tout expliqué à votre collègue au téléphone ce matin ! »','💬 Message client',false]},
+ docs:{chat2:['Post-it de Malik (collègue)','« Appel de Noé ce matin : budget 45 € maximum. Il lui faut le cadeau aujourd’hui, c’est l’anniversaire de sa sœur ce soir. »','🗒️ Post-it']}},
+{place:'Comptoir retrait',wall:'#dbeeff',floor:'wood',
+ where:'Parle à la cliente au comptoir, puis cherche sa fiche dans l’ordinateur (filtres nom, référence, canal).',
+ deco:[['window',6,9,18,28],['counter',6,52,42,26],['desk',56,52,36,26],['shelf',64,8,28,36]],
+ hs:[['👩🏽',27,40,'doc:request','Cliente au comptoir'],['🛎️',42,49,'empty:Ding ! La cliente est déjà là et attend.','Sonnette'],['🖥️',70,44,'app','Ordinateur CRM'],['🗄️',72,24,'doc:paper','Étagère d’archives'],['🖨️',86,47,'doc:print','Imprimante'],['📦',52,84,'empty:Des colis en attente de retrait, sans nom visible d’ici.','Colis'],['🪴',95,82,'empty:Une plante… rien à signaler.','Plante']],
+ extra:{paper:['Fichier papier','Fiches clients papier datées de 2019 : elles ne sont plus mises à jour.','🗄️ Archive'],print:['Impression oubliée','Planning de l’équipe pour la semaine.','🖨️ Impression']}},
+{place:'Bureau e-commerce',wall:'#dcf7e8',floor:'wood',
+ where:'Le bac des demandes du jour sur le bureau, puis le catalogue dans l’ordinateur.',
+ deco:[['poster',36,8,14,24],['desk',8,50,58,30],['shelf',72,10,24,52]],
+ hs:[['📥',16,47,'doc:shopreq','Bac des demandes du jour'],['💻',38,44,'app','Ordinateur portable'],['📰',56,48,'doc:promo','Prospectus sur le bureau'],['🗓️',43,20,'empty:Calendrier des opérations commerciales.','Calendrier'],['📦',82,28,'doc:sample','Carton sur l’étagère'],['🎧',84,50,'empty:Des écouteurs de démonstration, sans étiquette.','Écouteurs'],['☕',27,48,'empty:Un café. Rien d’utile.','Tasse'],['🗑️',70,86,'empty:La corbeille est vide.','Corbeille']],
+ extra:{promo:['Prospectus promo','« −10 % sur toutes les enceintes » : offre terminée le mois dernier.','📰 Prospectus'],sample:['Carton d’échantillons','Échantillon Studio Max (49 €), réservé aux démonstrations.','📦 Carton']},
+ docs:{shopreq:['Formulaire de contact · Noé',null,'📥 Demande client']}},
+{place:'Entrepôt',wall:'#fff1c1',floor:'concrete',
+ where:'Le presse-papiers sur le bureau, puis le rayonnage des colis.',
+ deco:[['shelf',4,6,42,56],['board',62,8,18,24],['desk',58,52,34,26]],
+ hs:[['📦',25,32,'app','Rayonnage B04'],['📋',68,48,'doc:trackreq','Presse-papiers'],['📟',82,48,'empty:Le scanner affiche : « batterie faible ».','Scanner'],['📌',71,19,'doc:pickup','Affiche au mur'],['🧯',94,40,'empty:Un extincteur. Rien à signaler.','Extincteur'],['🏷️',48,86,'doc:torn','Objet par terre'],['🛒',28,84,'empty:Un chariot de manutention vide.','Chariot']],
+ extra:{torn:['Étiquette déchirée','Étiquette illisible : « NC-5… ». Impossible de savoir à quel colis elle appartient.','🏷️ Étiquette'],pickup:['Planning transporteur','Passages du transporteur : 8 h 30 et 15 h.','📌 Affiche']}},
+{place:'Atelier SAV',wall:'#ffe0ea',floor:'concrete',
+ where:'La lampe sur l’établi, puis le classeur des tickets d’hier.',
+ deco:[['desk',6,50,60,30],['board',64,8,24,28],['shelf',74,42,22,34]],
+ hs:[['💡',24,40,'doc:lamp','Lampe sur l’établi'],['📋',76,21,'doc:proc','Procédure affichée'],['🗂️',85,52,'app','Classeur des tickets'],['🧰',48,45,'empty:Caisse à outils : tournevis, testeur, ruban adhésif.','Caisse à outils'],['🔌',10,74,'empty:Tu testes la prise : elle fonctionne. Le problème vient bien de la lampe.','Prise électrique'],['📦',58,84,'doc:box','Carton au sol'],['🧤',37,47,'empty:Des gants de protection.','Gants']],
+ extra:{box:['Carton retour','Retour d’un autre client : grille-pain, ticket 00874.','📦 Carton']},
+ proc:false},
+{place:'Caisse',wall:'#f3e3ff',floor:'wood',
+ where:'Ce qui est posé sur le comptoir de caisse.',
+ deco:[['window',6,9,18,28],['poster',62,8,18,28],['counter',10,52,68,26]],
+ hs:[['💳',22,49,'doc:club','Carte posée sur le comptoir'],['🧾',44,48,'doc:basket','Imprimante à tickets'],['🖥️',58,42,'app','Écran de caisse'],['📜',71,22,'doc:rules','Affiche du programme'],['🎁',88,58,'empty:Un présentoir de cartes cadeaux.','Présentoir'],['🛍️',72,48,'empty:Le sac de Jade.','Sac'],['🪙',33,50,'empty:Quelques pièces de monnaie.','Monnaie'],['🪴',94,84,'empty:Une plante… rien à signaler.','Plante']],
+ extra:{rules:['Affiche du programme NEXUS CLUB','1 € payé sur un article éligible = 1 point.\nÀ 100 points : bon de 5 €.\nCartes cadeaux exclues. Inscription aux offres par e-mail facultative.','📜 Affiche',false]}},
+{place:'Bureau du responsable',wall:'#e3e9ff',floor:'wood',
+ aria:'Cherche des sources sur le prix de l’Echo Mini : dans l’ordinateur, mais aussi autour de toi. Compare l’origine, la date, la référence et le prix.',
+ where:'Une source est dans l’ordinateur portable ; l’autre vient de sortir de l’imprimante.',
+ deco:[['window',40,8,22,26],['desk',10,50,60,30],['shelf',78,10,18,50]],
+ hs:[['💻',28,44,'app','Ordinateur portable'],['🖨️',60,44,'doc:sourceC','Imprimante'],['📱',44,49,'doc:srcD','Smartphone'],['📰',87,26,'doc:mag','Magazine sur l’étagère'],['☕',16,48,'empty:Un café. Rien d’utile.','Tasse'],['🏆',87,47,'empty:Trophée « Meilleure équipe de l’année ».','Trophée'],['🪴',94,85,'empty:Une plante… rien à signaler.','Plante']],
+ extra:{mag:['Magazine high-tech','Numéro de mars dernier : « Echo Mini à 39 € ». L’information est ancienne.','📰 Magazine']},
+ docs:{sourceC:['Impression · catalogue officiel NEXUS',null,'🖨️ Source C'],srcD:['Capture d’écran envoyée par un client','« 25 € » affiché.\nAucune enseigne identifiable · aucune référence produit · date inconnue.','📱 Source D']}},
+{place:'Salle de réunion',wall:'#d6f5ee',floor:'wood',
+ aria:'Trouve le rapport de la semaine S2 et le détail du motif dominant. Compare ensuite avec S1 grâce au sélecteur de période de l’écran.',
+ where:'L’écran mural (rapport S2) et le paperboard.',
+ deco:[['screen',24,7,38,32],['flip',76,12,16,50],['desk',12,56,58,24]],
+ hs:[['📺',43,23,'app','Écran mural'],['📈',84,28,'doc:trend','Paperboard'],['📁',30,53,'doc:old','Dossier sur la table'],['☕',56,53,'empty:Des tasses de la dernière réunion.','Tasses'],['🖊️',44,54,'empty:Des feutres. Rien d’utile.','Feutres'],['🗓️',8,22,'empty:Le planning des réunions de la semaine.','Calendrier'],['🪴',6,82,'empty:Une plante… rien à signaler.','Plante']],
+ extra:{old:['Dossier archivé','Réclamations de l’an dernier : une autre période, inutile pour analyser cette semaine.','📁 Archive']},
+ docs:{trend:['Paperboard · retards de retrait',null,'📈 Paperboard']}},
+{place:'Bureau communication',wall:'#ffe8d1',floor:'wood',
+ where:'L’ordinateur (boîte de réception) et le fichier rotatif des contacts.',
+ deco:[['window',6,9,18,28],['board',68,8,24,26],['desk',12,50,62,30]],
+ hs:[['🖥️',38,42,'app','Ordinateur'],['📇',58,47,'doc:directory','Fichier rotatif'],['☎️',22,48,'empty:Messagerie vocale : aucun nouveau message.','Téléphone'],['📌',80,20,'doc:planning','Tableau d’affichage'],['🗑️',86,85,'doc:news','Corbeille'],['☕',68,47,'empty:Un thé encore chaud.','Tasse']]}
+];
+function applyScenes(){SCENES.forEach((sc,k)=>{const r=rooms[k];r.where=sc.where;if(sc.aria)r.aria=sc.aria;Object.assign(r.extra,sc.extra||{});
+ Object.entries(sc.docs||{}).forEach(([id,v])=>{const d=r.docs.find(x=>x[0]===id);if(d){if(v[0])d[1]=v[0];if(v[1])d[2]=v[1];if(v[2])d[3]=v[2]}else if(r.extra[id]){const x=r.extra[id];if(v[0])x[0]=v[0];if(v[1])x[1]=v[1];if(v[2])x[2]=v[2]}})});
+ rooms[5].extra.proc[3]=false;
+ const t=rooms[7].tasks[0];t.opts=['Site officiel SONIK','Avis anonyme sur un forum','Catalogue officiel NEXUS (impression du jour)','Capture d’écran non datée'];t.ok='Le site officiel SONIK et le catalogue officiel NEXUS sont identifiés, datés du jour et portent sur la même référence (EM-10) : ils sont comparables.'}
+const PARCELS={'NC-503':'livrée','NC-580':'en préparation','NC-508':'','NC-805':'annulée','NC-518':'expédiée','NC-506':'livrée'};
+const LAMP='<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M38 10h44l24 49H14z" fill="#f3d9a8" stroke="#1e1b4b" stroke-width="3"/><path d="M60 59v52" stroke="#aeb5bd" stroke-width="7"/><ellipse cx="60" cy="112" rx="35" ry="9" fill="#8d929c" stroke="#1e1b4b" stroke-width="2"/><text x="94" y="30" font-size="22">❓</text></svg>';
+
+/* ====== ÉTAT ====== */
+let S=null,view='title',cur=0,sel=null,fb=null,okCard=null,ui={},avatar=0,mode='chrono',toastT,AC=null;
+const same=(a,b)=>a.length===b.length&&a.every((x,j)=>x===b[j]);
+const first=()=>((S&&S.name)||'').split(/\s+/)[0]||'Moi';
+const newRec=()=>({found:[],solved:[false,false],errors:[0,0],hints:[0,0],where:false,open:false,junk:0});
+function sat(k){const r=S.rec[k];return Math.max(0,100-15*(r.errors[0]+r.errors[1])-10*(r.hints[0]+r.hints[1])-(r.where?5:0))}
+function stars(k){const s=sat(k);return s>=85?3:s>=55?2:1}
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function totalStars(){return S.rec.reduce((t,r,k)=>t+(r.open?stars(k):0),0)}
+function count(){return S.rec.filter(r=>r.open).length}
+function rank(){const x=S.score;return x>=2200?['Expert·e relation client','🏆']:x>=1500?['Conseiller·ère confirmé·e','🥇']:x>=800?['Conseiller·ère junior','🥈']:['Stagiaire','🎒']}
+function curTask(){return S.rec[cur].solved.findIndex(v=>!v)}
+function fmt(ms){const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function storageOK(){try{localStorage.setItem('__n','1');localStorage.removeItem('__n');return true}catch(e){return false}}
+function hasSave(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}
+function save(){if(!S)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ====== SON ====== */
+function snd(t){if(!S||!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const seq={ok:[[523,.09],[659,.09],[784,.16]],bad:[[220,.14],[175,.22]],click:[[740,.04]],key:[[880,.07],[1175,.12]],win:[[523,.1],[659,.1],[784,.1],[1047,.32]]}[t]||[];let tt=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,tt);g.gain.exponentialRampToValueAtTime(.001,tt+d);o.connect(g);g.connect(AC.destination);o.start(tt);o.stop(tt+d);tt+=d*.9})}catch(e){}}
+function toggleSound(){S.sound=!S.sound;save();drawHud();snd('click');toast(S.sound?'🔊 Son activé':'🔇 Son coupé')}
+
+/* ====== OUTILS D’AFFICHAGE ====== */
+function toast(s,ms=2600){const t=$('toast');t.textContent=s;t.classList.remove('hidden');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hidden'),ms)}
+function modal(html){$('mbox').innerHTML=html;$('modal').classList.remove('hidden');const b=$('mbox').querySelector('button');if(b)b.focus({preventScroll:true})}
+function closeModal(){$('modal').classList.add('hidden')}
+function mhead(t,sub){return `<div class="mhead"><div><div class="eyebrow">${E(sub)}</div><h2>${E(t)}</h2></div><button class="btn x" onclick="closeModal()" aria-label="Fermer">✕</button></div>`}
+function talk(face,name,html,aria){return `<div class="talk"><div class="face ${aria?'aria':''}">${face}</div><div class="say ${aria?'aria':''}"><small>${E(name)}</small>${html}</div></div>`}
+function confetti(n){const cols=['#ffd166','#ff9f7a','#7ee8b0','#c3b2ff','#8ccaff'];for(let k=0;k<n;k++){const d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cols[k%cols.length];d.style.animationDelay=Math.random()*.6+'s';d.style.borderRadius=k%2?'50%':'2px';document.body.append(d);setTimeout(()=>d.remove(),3200)}}
+function shake(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+/* ====== DÉMARRAGE ====== */
+function init(){
+ applyScenes();
+ let st='',sc='';for(let k=0;k<8;k++){const c=k%2?'#fff':'#ff9f7a',t0=52+37*k,b0=64+34*k;st+=`<path d="M${t0} 128H${t0+37}L${b0+34} 168H${b0}Z" fill="${c}"/>`;sc+=`<path d="M${b0} 168a17 17 0 0 0 34 0Z" fill="${c}" stroke="#1e1b4b" stroke-width="4" stroke-linejoin="round"/>`}
+ $('awning').innerHTML=st+'<path d="M52 128H348L336 168H64Z" fill="none" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/>'+sc;
+ drawPickers();
+ if(hasSave())$('resume').classList.remove('hidden');
+ if(!storageOK())toast('Sauvegarde automatique indisponible sur ce navigateur.',4000);
+}
+function drawPickers(){
+ $('avatars').innerHTML=AVATARS.map((a,k)=>`<button class="${k===avatar?'on':''}" onclick="avatar=${k};drawPickers()" aria-label="Avatar ${k+1}" aria-pressed="${k===avatar}">${a}</button>`).join('');
+ $('modes').innerHTML=MODES.map(m=>`<button class="mode ${m[0]===mode?'on':''}" onclick="mode='${m[0]}';drawPickers()" aria-pressed="${m[0]===mode}"><b>${m[1]}</b><small>${m[2]}</small></button>`).join('');
+}
+function start(){const name=$('student').value.trim();if(!name){$('student').focus();shake($('student'));toast('Écris ton prénom pour commencer 🙂');return}
+ if(hasSave()&&!confirm('Commencer une nouvelle partie ? La sauvegarde précédente sera remplacée.'))return;
+ S={v:2,name,cls:$('cls').value.trim()||'2MRC',avatar,mode,start:Date.now(),end:null,score:0,done:false,overtime:false,finalTries:0,sound:false,perm:{},rec:rooms.map(newRec),reflection:'',transfer:'',self:['','','']};
+ save();showApp();view='map';render();story(0)}
+function resume(){try{const x=JSON.parse(localStorage.getItem(KEY));if(!x||x.v!==2||!Array.isArray(x.rec)||x.rec.length!==10)throw 0;S=x;S.perm=S.perm||{};showApp();view=S.done?'end':'map';render();toast('Bon retour, '+first()+' !')}catch(e){toast('Sauvegarde introuvable ou illisible.')}}
+function showApp(){$('title').classList.add('hidden');$('hud').classList.remove('hidden');$('view').classList.remove('hidden')}
+function quitGame(){save();closeModal();view='title';$('hud').classList.add('hidden');$('view').classList.add('hidden');$('title').classList.remove('hidden');$('resume').classList.remove('hidden');S=null}
+
+const STORY=[
+ ()=>`Bonjour <b>${E(first())}</b> ! Je suis <b>ARIA</b>, l’assistante virtuelle du magasin NEXUS de Nancy. 👋<br><br>Ce matin, un bug informatique, l’<b>incident 50</b>, a verrouillé les <b>10 services</b> du magasin. Les clients attendent…`,
+ ()=>`Pour relancer un service, traite une <b>vraie situation client</b> comme un·e professionnel·le :<br><br>🔍 <b>Explore</b> les outils et ajoute les <b>2 documents clés</b> à ton dossier.<br>🎯 Relève <b>2 défis</b> professionnels.<br>✨ Récupère une <b>lettre</b>.`,
+ ()=>`Avec les 10 lettres, tu ouvriras le <b>coffre central</b>.<br><br>😄 Attention : chaque erreur et chaque indice font baisser la <b>satisfaction client</b>… et tes étoiles.<br><br>${S.mode==='chrono'?'⏱️ Mode mission : tu as <b>50 minutes</b>.':'🧘 Mode entraînement : pas de chrono, prends ton temps.'}`];
+function story(n){modal(`<div class="storyb"><div class="ariabig">🤖</div><div class="say aria big"><small>ARIA · assistante NEXUS</small>${STORY[n]()}</div></div><div class="dotsn">${STORY.map((_,k)=>`<i class="${k===n?'on':''}"></i>`).join('')}</div><div class="acts" style="justify-content:flex-end">${n<STORY.length-1?`<button class="btn" onclick="closeModal()">Passer</button><button class="btn go" style="flex:none" onclick="story(${n+1})">Suivant →</button>`:`<button class="btn go" style="flex:none" onclick="closeModal()">C’est parti ! 🚀</button>`}</div>`)}
+
+/* ====== RENDU GÉNÉRAL ====== */
+function render(){if(!S)return;document.documentElement.style.setProperty('--a',view==='room'?rooms[cur].color:'#ffd166');drawHud();
+ if(view==='map')drawMap();else if(view==='room')drawRoom();else if(view==='vault')drawVault();else if(view==='end')drawEnd()}
+function drawHud(){const [rk,ri]=rank(),n=count();
+ $('hud').innerHTML=`<div class="logo"><i>◈</i>NEXUS</div><div class="player"><div class="av">${AVATARS[S.avatar]||'🙂'}</div><div><b>${E(S.name)}</b><small>${ri} ${rk}</small></div></div><div class="spacer"></div><div class="stat" id="clockbox"><small>${S.mode==='chrono'?'Chrono':'Temps'}</small><strong id="clock">--:--</strong></div><div class="stat"><small>XP</small><strong>${S.score}</strong></div><div class="stat"><small>Lettres</small><div class="minil">${rooms.map((r,k)=>`<b class="${S.rec[k].open?'got':''}">${S.rec[k].open?r.letter:''}</b>`).join('')}</div><strong class="lcount">${n}/10</strong></div><button class="btn sm" onclick="toggleSound()" aria-label="${S.sound?'Couper le son':'Activer le son'}">${S.sound?'🔊':'🔇'}</button><button class="btn sm" onclick="goMap()">🗺️ Plan</button><button class="btn sm" onclick="report()">📋 Bilan</button><button class="btn sm" onclick="quitGame()" aria-label="Quitter">⏏</button>`;tick()}
+function tick(){if(!S||view==='title')return;const el=$('clock'),box=$('clockbox');if(!el)return;const now=S.done?S.end:Date.now();
+ if(S.mode==='chrono'){const rem=S.start+DURATION-now;if(rem<=0&&!S.overtime&&!S.done){S.overtime=true;save();toast('⏰ Temps écoulé ! Tu peux terminer : ce sera noté « hors temps » dans ton bilan.',5500)}
+  el.textContent=rem>0?fmt(rem):'+'+fmt(-rem);box.classList.toggle('late',rem<=0);box.classList.toggle('urgent',rem>0&&rem<=300000&&!S.done)}
+ else el.textContent=fmt(now-S.start)}
+setInterval(tick,500);
+function goMap(){if(!S)return;closeModal();view='map';render();scrollTo(0,0)}
+
+/* ====== CARTE ====== */
+function drawMap(){const n=count(),next=S.rec.findIndex(r=>!r.open);
+ const tile=k=>{const r=rooms[k],rec=S.rec[k],locked=k>0&&!S.rec[k-1].open;
+  return `<button class="tile ${locked?'locked':''} ${k===next?'next':''}" style="${locked?'':'background:'+r.color}" onclick="enterRoom(${k})" ${locked?'disabled':''} aria-label="Service ${k+1} : ${E(r.short)}${locked?' (verrouillé)':rec.open?' (rétabli)':''}">${k===next?'<span class="badge">À toi !</span>':''}<span class="num">${String(k+1).padStart(2,'0')}</span><span class="ico">${locked?'🔒':r.icon}</span><b>${E(r.short)}</b><small>${E(r.comp)}</small>${rec.open?`<span class="stars">${starTxt(stars(k))}</span><span class="lt">${r.letter}</span>`:''}</button>`};
+ const Z=[[0,1,2,3],[4,5,6],[7,8,9]];
+ $('view').innerHTML=`<div class="maphead"><div><div class="eyebrow">Plan du magasin · NEXUS Nancy</div><h2>${n===10?'Tous les services sont rétablis !':'Choisis ton prochain service'}</h2><p style="margin:0">${n===10?(S.done?'Le réseau est libéré. Bravo !':'Il ne reste plus qu’à ouvrir le coffre central 🔐'):`Chaque service rétabli débloque le suivant.`}</p></div><div><div class="pbar"><i style="width:${n*10}%"></i></div><small><b>${n}/10 services</b> · <b>${totalStars()}/30 ★</b> · ${S.score} XP</small></div></div>
+ <div class="zones">${Z.map((ks,b)=>`<section class="zone" style="background:${BLOCS[b].c}"><div class="eyebrow">Bloc ${b+1}</div><h3>${E(BLOCS[b].t)}</h3><div class="tiles">${ks.map(tile).join('')}</div></section>`).join('')}</div>
+ <div class="card vaultcard"><div class="vico">${S.done?'🔓':'🔐'}</div><div style="flex:1;min-width:220px"><h3>Coffre central</h3><p>${S.done?'Réseau NEXUS rétabli.':'Réunis les 10 lettres, puis remets-les dans l’ordre pour trouver le mot de passe.'}</p><div class="minil big" style="justify-content:flex-start">${rooms.map((r,k)=>`<b class="${S.rec[k].open?'got':''}">${S.rec[k].open?r.letter:'?'}</b>`).join('')}</div></div><button class="btn go" onclick="${S.done?'goEnd()':'goVault()'}" ${n<10?'disabled':''}>${S.done?'Voir mon résultat':'Ouvrir le coffre →'}</button></div>`}
+
+/* ====== SALLE ====== */
+function enterRoom(k){if(k<0||k>9||(k>0&&!S.rec[k-1].open))return;cur=k;ui={screen:'scene',seen:[]};fb=null;okCard=null;initSel();view='room';render();scrollTo(0,0);snd('click')}
+function initSel(){const j=curTask();if(j<0){sel=null;return}const t=rooms[cur].tasks[j];sel=t.type==='multi'?[]:t.type==='order'?[...perm(t,j)]:t.type==='match'?t.rows.map(()=>-1):t.type==='number'?'':null}
+function drawRoom(){const r=rooms[cur],rec=S.rec[cur];
+ $('view').innerHTML=`<div class="roomtop"><button class="btn sm" onclick="goMap()">← Plan</button><div><div class="eyebrow">Service ${String(cur+1).padStart(2,'0')}/10 · Bloc ${r.bloc+1} · ${E(r.comp)}</div><h2>${r.icon} ${E(r.title)}</h2></div></div>
+ <div class="roomgrid"><div class="window"><div class="tbar"><span class="dots"><i></i><i></i><i></i></span><span>${ui.screen==='app'?'💻 '+E(r.app):'📍 '+E(SCENES[cur].place)}</span><span class="spacer"></span>${ui.screen==='app'?'<button class="btn sm" onclick="backScene()">← Retour à la pièce</button>':'<span class="tagc">🔍 Fouille la pièce</span>'}</div><div class="screen" id="workspace"></div><div class="wfoot"><span>📁 Dossier : ${rec.found.length}/2 documents clés</span><button class="btn sm" onclick="dossier()">Ouvrir le dossier</button></div></div><aside class="panel" id="mission" aria-live="polite"></aside></div>`;
+ drawWork();drawMission()}
+function slots(){const r=rooms[cur],rec=S.rec[cur];return `<div class="slots">${[0,1].map(k=>{const j=rec.found[k];return j===undefined?`<div class="slot">📄 Document clé ${k+1}<br><small>à trouver…</small></div>`:`<div class="slot got">${E(r.docs[j][3])}<br><b>${E(r.docs[j][1])}</b></div>`}).join('')}</div>`}
+function optT(x){return E(x).replace('{P}',E(first()))}
+function perm(t,j){S.perm=S.perm||{};const key=cur+'-'+j,n=t.opts.length;let p=S.perm[key];
+ if(!Array.isArray(p)||p.length!==n){const id=[...Array(n).keys()];let tries=0;do{p=[...id];for(let i=n-1;i>0;i--){const q=Math.floor(Math.random()*(i+1));[p[i],p[q]]=[p[q],p[i]]}tries++}while(tries<50&&(same(p,id)||(t.type==='order'&&same(p,t.a))||(t.type==='choice'&&p[0]===t.a)));S.perm[key]=p;save()}
+ return p}
+function inputFor(t,j){
+ if(t.type==='choice'||t.type==='multi')return `<div class="opts">${perm(t,j).map((k,pos)=>{const on=t.type==='multi'?sel.includes(k):sel===k;return `<button class="opt ${on?'on':''}" aria-pressed="${on}" onclick="choose(${k})"><b>${on?'✓':String.fromCharCode(65+pos)}</b><span>${optT(t.opts[k])}</span></button>`}).join('')}</div>`;
+ if(t.type==='order')return sel.map((k,p)=>`<div class="orow"><span class="n">${p+1}</span><span>${optT(t.opts[k])}</span><button class="btn sm" onclick="move(${p},-1)" ${p===0?'disabled':''} aria-label="Monter">↑</button><button class="btn sm" onclick="move(${p},1)" ${p===sel.length-1?'disabled':''} aria-label="Descendre">↓</button></div>`).join('');
+ if(t.type==='number')return `<div class="numin"><input id="numans" aria-label="Résultat en ${E(t.unit)}" value="${E(sel)}" inputmode="decimal" placeholder="?" autocomplete="off" oninput="sel=this.value" onkeydown="if(event.key==='Enter')validate()"><span>${E(t.unit)}</span></div>`;
+ return t.rows.map((x,k)=>`<div class="mrow"><label for="m${k}">${E(x)}</label><select id="m${k}" onchange="sel[${k}]=Number(this.value)"><option value="-1">Choisir…</option>${perm(t,j).map(l=>`<option value="${l}" ${sel[k]===l?'selected':''}>${E(t.opts[l])}</option>`).join('')}</select></div>`).join('')}
+function drawMission(){const r=rooms[cur],rec=S.rec[cur],j=curTask();
+ const idx=okCard?okCard.j+1:rec.open?3:j<0?3:rec.found.length<2?0:j+1;let c='';
+ if(okCard){c=`<div class="fb ok"><b>✅ Bonne décision ! +${okCard.gain} XP</b>${E(okCard.text)}</div><div class="acts"><button class="btn go wide" onclick="nextStep()">${rec.solved.every(Boolean)?'Rétablir le service ✨':'Défi suivant →'}</button></div>`}
+ else if(rec.open){c=talk('🤖','ARIA','Service rétabli ! Tu peux revoir les documents ou revenir au plan.',true)+`<div class="retenir"><h3>📌 À retenir</h3><ul>${r.recap.map(x=>`<li>${x}</li>`).join('')}</ul></div><button class="btn go wide" onclick="goMap()">Retour au plan →</button>`}
+ else if(j<0){c=talk('🤖','ARIA','Les deux défis sont réussis ! Il ne reste plus qu’à rétablir le service.',true)+`<div class="acts"><button class="btn go wide" onclick="completeRoom()">Rétablir le service ✨</button></div>`}
+ else if(rec.found.length<2){c=talk(r.who[1],r.who[0],E(r.who[2]))+talk('🤖','ARIA',E(r.aria),true)+`<h3 style="margin-top:12px">🔍 Étape 1 · Fouille la pièce</h3><p style="font-size:13.5px">Clique sur les objets de la pièce pour les fouiller (l’ordinateur ouvre le logiciel du service). Quand un document t’aide à traiter la demande, <b>ajoute-le à ton dossier</b>. Attention aux leurres ! Il te faut <b>2 documents clés</b> pour débloquer les défis.</p>${slots()}${rec.where?`<div class="hint">🧭 ${E(r.where)}</div>`:`<button class="btn sm" onclick="whereHint()">🧭 Où chercher ? <small>(−5 % de satisfaction)</small></button>`}`}
+ else{const t=r.tasks[j];c=talk(r.who[1],r.who[0],E(r.who[2]))+`<div class="eyebrow" style="margin-top:12px">🎯 Défi ${j+1}/2</div><p class="q">${E(t.q)}</p>${t.type==='multi'?'<p class="tipline">Plusieurs réponses possibles : sélectionne-les toutes.</p>':t.type==='order'?'<p class="tipline">Utilise les flèches pour remettre dans l’ordre.</p>':t.type==='number'?'<p class="tipline">Écris uniquement le nombre.</p>':''}${inputFor(t,j)}<div class="acts"><button class="btn go" onclick="validate()">Valider ✓</button><button class="btn" onclick="useHint()" ${rec.hints[j]>=2?'disabled':''}>💡 Indice ${rec.hints[j]}/2</button><button class="btn" onclick="dossier()" aria-label="Ouvrir le dossier">📁</button></div>${rec.hints[j]?`<div class="hints">${t.hint.slice(0,rec.hints[j]).map((h,k)=>`<div class="hint">💡 <b>Indice ${k+1}</b> · ${E(h)}</div>`).join('')}</div>`:''}${fb?`<div class="fb bad"><b>❌ Pas tout à fait…</b>${fb}</div>`:''}`}
+ const s=sat(cur),st=stars(cur);
+ $('mission').innerHTML=`<div class="steps">${['Explorer','Défi 1','Défi 2','Rétabli'].map((x,k)=>`<span class="${k===idx?'now':k<idx?'past':''}">${k<idx?'✓':k+1} ${x}</span>`).join('')}</div>${c}<div class="sat"><span class="emo" aria-hidden="true">${s>=85?'😄':s>=55?'🙂':s>=30?'😕':'😠'}</span><div style="flex:1"><small>Satisfaction client · ${s} %</small><div class="bar"><i style="width:${s}%;background:${s>=85?'#22c55e':s>=55?'#facc15':'#f43f5e'}"></i></div></div><span class="stars" aria-label="${st} étoile(s) sur 3">${starTxt(st)}</span></div>`}
+function choose(k){const t=rooms[cur].tasks[curTask()];if(t.type==='multi')sel=sel.includes(k)?sel.filter(x=>x!==k):[...sel,k];else sel=k;fb=null;snd('click');drawMission()}
+function move(p,d){const n=p+d;if(n<0||n>=sel.length)return;[sel[p],sel[n]]=[sel[n],sel[p]];fb=null;drawMission()}
+function whereHint(){S.rec[cur].where=true;save();snd('click');drawMission()}
+function useHint(){const rec=S.rec[cur],j=curTask();if(j<0||rec.hints[j]>=2)return;rec.hints[j]++;save();snd('click');drawMission()}
+function validate(){const rec=S.rec[cur],j=curTask();if(j<0||rec.found.length<2||okCard)return;const t=rooms[cur].tasks[j];let ok=false,ready=true,msg='';
+ if(t.type==='choice'){ready=sel!==null;ok=sel===t.a}
+ else if(t.type==='multi'){ready=sel.length>0;ok=same([...sel].sort((a,b)=>a-b),t.a)}
+ else if(t.type==='order'){ok=same(sel,t.a)}
+ else if(t.type==='match'){ready=sel.every(x=>x>=0);ok=same(sel,t.a)}
+ else{const x=String(sel).trim().replace(',','.').replace(/\s/g,'');ready=x!==''&&Number.isFinite(Number(x));ok=ready&&Math.abs(Number(x)-t.a)<1e-9;sel=x}
+ if(!ready){fb='Complète ta réponse avant de valider.';drawMission();return}
+ if(ok){rec.solved[j]=true;const gain=Math.max(20,100-20*rec.errors[j]-15*rec.hints[j]);S.score+=gain;okCard={j,gain,text:t.ok};fb=null;snd('ok');save();drawHud();drawMission();return}
+ rec.errors[j]++;snd('bad');
+ if(t.type==='choice')msg=t.why[sel]||'Ce n’est pas la bonne réponse.';
+ else if(t.type==='multi'){const good=sel.filter(x=>t.a.includes(x)).length,bad=sel.length-good;msg=`Tu as ${good} bonne(s) réponse(s) sur ${t.a.length}${bad?` et ${bad} intrus`:''}.`}
+ else if(t.type==='order'||t.type==='match'){const g=sel.filter((x,k)=>x===t.a[k]).length;msg=`${g} sur ${t.a.length} ${t.type==='order'?'étape(s) à la bonne place':'association(s) correcte(s)'}.`}
+ else{msg=(t.traps&&t.traps[String(Number(sel))])||'Ce résultat n’est pas correct. Reprends ton calcul étape par étape.'}
+ fb=E(msg)+`<br><small>Satisfaction client −15 %.${rec.errors[j]>=2&&rec.hints[j]<2?' Besoin d’aide ? Utilise un indice 💡':''}</small>`;
+ save();drawMission();shake($('mission'))}
+function nextStep(){okCard=null;fb=null;if(S.rec[cur].solved.every(Boolean))completeRoom();else{initSel();drawMission()}}
+function completeRoom(){const r=rooms[cur],rec=S.rec[cur];if(rec.open)return;rec.open=true;S.score+=50;save();render();snd('win');confetti(36);const st=stars(cur),all=count()===10;
+ modal(`<div class="win"><div class="eyebrow">Service ${String(cur+1).padStart(2,'0')} rétabli · +50 XP</div><h2 style="font-size:30px;margin-top:4px">${r.icon} ${E(r.short)} : en ligne !</h2><div class="bigstars">${[0,1,2].map(k=>`<span class="${k<st?'on':''}" style="animation-delay:${.18*k}s">★</span>`).join('')}</div><p style="margin:0"><b>Satisfaction client : ${sat(cur)} %</b></p><p style="margin:10px 0 0">Fragment récupéré :</p><div class="bigletter">${r.letter}</div><div class="retenir"><h3>📌 À retenir</h3><ul>${r.recap.map(x=>`<li>${x}</li>`).join('')}</ul></div><button class="btn go wide" onclick="closeModal();${all?'goVault()':'goMap()'}">${all?'Ouvrir le coffre central 🔐':'Retour au plan →'}</button></div>`)}
+
+/* ====== DOCUMENTS ====== */
+function see(id){const r=rooms[cur],j=r.docs.findIndex(d=>d[0]===id);if(j>=0)return showDoc(r.docs[j][1],r.docs[j][2],r.docs[j][3],j);const x=r.extra[id];if(x)showDoc(x[0],x[1],x[2]||'📄 Document',-1,x[3]!==false)}
+function showDoc(title,text,kind,j,canAdd=true){snd('click');const rec=S.rec[cur],has=j>=0&&rec.found.includes(j);
+ let act;if(has)act='<div class="added">📎 Ce document est déjà dans ton dossier.</div><button class="btn" onclick="closeModal()">Fermer</button>';
+ else if(rec.open||!canAdd)act='<button class="btn" onclick="closeModal()">Fermer</button>';
+ else act=`<button class="btn go" onclick="addDoc(${j})">📎 Ajouter au dossier</button><button class="btn" onclick="closeModal()">Fermer</button>`;
+ modal(mhead(title,'Document consulté')+`<div class="docp"><span class="kind">${E(kind)}</span>${E(text)}</div><div id="docact" class="acts">${act}</div>`)}
+function addDoc(j){const rec=S.rec[cur];
+ if(j<0){rec.junk++;save();snd('bad');$('docact').innerHTML='<div class="nope">🤔 Ce document ne t’aide pas à traiter la demande. Continue à explorer !</div><button class="btn" onclick="closeModal()">Fermer</button>';return}
+ if(!rec.found.includes(j)){rec.found.push(j);save();snd('key')}const n=rec.found.length;
+ $('docact').innerHTML=`<div class="added">📎 Document clé ajouté au dossier (${n}/2).${n===2?' Les défis sont débloqués ! 🎯':''}</div><button class="btn go" onclick="closeModal()">${n===2?'Relever les défis →':'Continuer à explorer'}</button>`;
+ if(n===2)initSel();drawRoom()}
+function dossier(){const r=rooms[cur],rec=S.rec[cur];modal(mhead('Mon dossier','Service '+(cur+1)+' · '+r.short)+(rec.found.length?rec.found.map(j=>`<div class="docp" style="margin:18px 0 10px"><span class="kind">${E(r.docs[j][3])}</span><b>${E(r.docs[j][1])}</b>\n${E(r.docs[j][2])}</div>`).join(''):'<p>Ton dossier est vide pour l’instant. Explore l’écran du service !</p>')+'<div class="acts"><button class="btn" onclick="closeModal()">Fermer</button></div>')}
+
+/* ====== ÉCRANS DES SERVICES ====== */
+function callSelect(k){ui.call=k;snd('click');drawWork()}
+function crmFilter(k,v){ui[k]=v;crmRows()}
+function crmRows(){const rows=clients.filter(c=>(!ui.name||c[1].toLowerCase().includes(ui.name.toLowerCase().trim()))&&(!ui.ref||c[2].endsWith(ui.ref.trim()))&&(!ui.channel||c[3]===ui.channel));
+ $('crmrows').innerHTML=rows.length?rows.map(c=>`<tr class="click" tabindex="0" onclick="crmOpen('${c[0]}')" onkeydown="if(event.key==='Enter')crmOpen('${c[0]}')"><td><b>${c[0]}</b></td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join(''):'<tr><td colspan="4">Aucune fiche correspondante</td></tr>';
+ $('crmcount').textContent=rows.length+' résultat(s)'}
+function crmOpen(id){if(id==='C-42')return see('crm42');const c=clients.find(x=>x[0]===id);showDoc('Fiche '+id+' · '+c[1],`Référence ${c[2]} · Canal : ${c[3]} · Statut : ${c[4]}`,'🗂️ Fiche client',-1)}
+function productIcon(k){return `<svg viewBox="0 0 100 70" fill="none" aria-hidden="true"><path d="M24 42V31a26 26 0 0 1 52 0v11" stroke="${['#345c68','#43827b','#485770','#94764e','#536a80','#6a7b65'][k]}" stroke-width="8" stroke-linecap="round"/><rect x="15" y="34" width="20" height="25" rx="7" fill="#344b58"/><rect x="65" y="34" width="20" height="25" rx="7" fill="#344b58"/></svg>`}
+function setF(k,v){ui[k]=v;drawProducts()}
+function drawProducts(){const out=products.map((p,k)=>[p,k]).filter(([p])=>(!ui.budget||p[1]<=Number(ui.budget))&&(!ui.type||p[2]===ui.type)&&(!ui.stock||p[4]>0));
+ $('products').innerHTML=out.length?out.map(([p,k])=>`<button class="product" onclick="openProduct(${k})"><div class="pic">${productIcon(k)}</div><strong>${p[0]}</strong><span class="price">${p[1]} €</span><small>${p[2]} · ${p[3]?p[3]+' h':'—'}</small><small>${p[4]?p[4]+' en magasin':'Rupture magasin'}</small></button>`).join(''):'<p>Aucun produit ne correspond.</p>'}
+function openProduct(k){if(k===1)return see('shopEcho');const p=products[k];showDoc('Fiche produit · '+p[0],`${p[1]} € · ${p[2]} · Autonomie : ${p[3]?p[3]+' h':'non applicable'} · ${p[4]?p[4]+' en stock en magasin':'rupture en magasin'} · Protection de transport compatible : 6 €.`,'🎧 Fiche produit',-1)}
+function openParcel(k){if(k==='NC-508')return see('track508');showDoc('Suivi '+k,'Cette référence correspond à un autre dossier client. Statut : '+PARCELS[k]+'.','🚚 Suivi transport',-1)}
+function searchParcel(){const v=$('tracking').value.trim().toUpperCase();if(v in PARCELS)openParcel(v);else showDoc('Recherche',v?'Aucune référence trouvée pour « '+v+' ».':'Saisis une référence.','🔎 Recherche',-1,false)}
+function receiptOther(n,ref,ser){showDoc('Ticket d’achat '+n,`Hier · Lampe Luna ${ref} · série ${ser} · 39,90 €.`,'🧾 Ticket de caisse',-1)}
+function barDetail(k){const wk=ui.week||'S2',vals=wk==='S2'?[16,8,4,12]:[10,12,8,10],names=['Retard de retrait','Erreur de prix','Produit abîmé','Info manquante'];showDoc(names[k]+' · '+wk,`${vals[k]} réclamations sur 40 en ${wk}.`,'📊 Détail',-1)}
+function backScene(){ui.screen='scene';drawRoom()}
+function drawScene(w){const sc=SCENES[cur],seen=ui.seen||[];
+ w.innerHTML=`<div class="scene" style="--wall:${sc.wall};--floor:${FLOORS[sc.floor]}">${sc.deco.map(d=>`<div class="d d-${d[0]}" style="left:${d[1]}%;top:${d[2]}%;width:${d[3]}%;height:${d[4]}%"></div>`).join('')}${sc.hs.map((h,k)=>`<button class="hs ${seen.includes(k)?'seen':''} ${h[5]&&!seen.includes(k)?'ring':''}" style="left:${h[1]}%;top:${h[2]}%" onclick="search(${k})" aria-label="Fouiller : ${E(h[4])}">${h[0]}</button>`).join('')}</div><div class="scenebar"><span>🔍 Clique sur les objets pour fouiller la pièce.</span><span>Objets fouillés : ${seen.length}/${sc.hs.length}</span></div>`}
+function search(k){const h=SCENES[cur].hs[k];ui.seen=ui.seen||[];if(!ui.seen.includes(k))ui.seen.push(k);const a=h[3];
+ if(a==='app'){snd('click');ui.screen='app';drawRoom();return}
+ drawWork();if(a.startsWith('doc:')){see(a.slice(4));return}
+ snd('click');toast('🔍 '+h[4]+' : '+a.slice(6),3400)}
+function drawWork(){const w=$('workspace');if(!w)return;if(ui.screen!=='app')return drawScene(w);switch(cur){
+case 0:{const c=ui.call??0,names=['Mme Roy','Visiteur','Alex (chat)'],faces=['👩🏻','🚶🏽','💬'],ids=['roycall','visit','alex'];
+ w.innerHTML=`<div class="queue"><div class="sheet"><h3>📥 File des contacts</h3>${[['red','EN ATTENTE','☎️ Mme Roy','Retrait sur place · réservation R-814'],['','ACCUEIL','🚶🏽 Visiteur','Demande d’orientation'],['','CHAT','💬 Alex','Question sur les horaires']].map((x,k)=>`<button class="ticket ${c===k?'on':''}" onclick="callSelect(${k})"><span class="pill ${x[0]}">${x[1]}</span> <b>${x[2]}</b><br><small>${x[3]}</small></button>`).join('')}</div><div class="callface"><div class="eyebrow" style="color:#c7d2fe">Contact sélectionné</div><div class="big">${faces[c]}</div><h3>${names[c]}</h3><div class="wave">${'<i></i>'.repeat(11)}</div><button class="btn sm" onclick="see('${ids[c]}')">Consulter le contact</button></div></div><div class="paper" style="margin-top:12px"><h3>🏬 Accueil NEXUS · Nancy</h3><p style="margin:0">Station de prise en charge · téléphone, accueil physique et chat.</p></div>`;break}
+case 1:w.innerHTML=`<div class="chat"><div class="contacts"><b>MESSAGERIE</b><div class="cur">● Noé<br><small>Conversation 204</small></div><button onclick="see('c110')">○ Client 110</button><button onclick="see('c132')">○ Client 132</button></div><div class="sheet"><div class="chathead"><b>Noé · conversation #204</b><span class="pill green">En ligne</span></div><div class="msg me">Bonjour ! Comment puis-je vous aider ? 😊</div><button class="msg" onclick="see('chat1')">Je cherche un cadeau pour ma sœur…<br><small>09:41 · ouvrir le message</small></button><div class="msg me">Avec plaisir ! Quels sont vos critères ?</div><button class="msg" onclick="see('noecall')">J’ai déjà tout expliqué à votre collègue…<br><small>09:45 · ouvrir le message</small></button><button class="msg" onclick="see('typing')" aria-label="Notification">• • •</button><div class="compose">Écrire une réponse…</div></div></div>`;break;
+case 2:w.innerHTML=`<div class="sheet crm"><div class="crmside"><b>NEXUS<br>CRM</b><span>👥 Contacts</span><span>🗂️ Dossiers</span><span>🕑 Activité</span><span>⚙️ Réglages</span></div><div class="crmmain"><div class="chathead"><h3 style="margin:0">Recherche clients</h3><span class="pill red">1 cliente en attente au comptoir</span></div><div class="tools"><input aria-label="Nom du client" placeholder="Nom ou prénom…" value="${E(ui.name||'')}" oninput="crmFilter('name',this.value)"><input aria-label="Fin de référence" placeholder="Fin de réf." style="max-width:110px" value="${E(ui.ref||'')}" oninput="crmFilter('ref',this.value)"></div><div class="tools"><select aria-label="Canal" onchange="crmFilter('channel',this.value)"><option value="">Tous les canaux</option>${['Magasin','Web → magasin','Téléphone','Web → domicile'].map(x=>`<option ${ui.channel===x?'selected':''}>${x}</option>`).join('')}</select><small id="crmcount" style="font-weight:800"></small></div><table><thead><tr><th>ID</th><th>Client</th><th>Réf.</th><th>Canal</th></tr></thead><tbody id="crmrows"></tbody></table><p class="tipline" style="margin-top:8px">Clique sur une ligne pour ouvrir la fiche.</p></div></div>`;crmRows();break;
+case 3:w.innerHTML=`<div class="shophero"><div><small style="font-weight:800;color:#0f7a54">NEXUS / AUDIO</small><h3>Le son, partout.</h3></div><span class="pill green">Catalogue en ligne</span></div><div class="sheet"><div class="tools"><select aria-label="Budget" onchange="setF('budget',this.value)"><option value="">Tous les prix</option>${[39,45,50].map(x=>`<option value="${x}" ${Number(ui.budget)===x?'selected':''}>≤ ${x} €</option>`).join('')}</select><select aria-label="Type" onchange="setF('type',this.value)"><option value="">Tous types</option>${['Sans fil','Filaire'].map(x=>`<option ${ui.type===x?'selected':''}>${x}</option>`).join('')}</select><label class="chk"><input type="checkbox" ${ui.stock?'checked':''} onchange="setF('stock',this.checked)"> Retrait en magasin</label></div><div class="grid3" id="products"></div></div>`;drawProducts();break;
+case 4:w.innerHTML=`<div class="warehouse"><div class="chathead"><b>📍 ZONE B · RAYON 04</b><span class="pill">Clique sur un colis</span></div><div class="rack">${Object.keys(PARCELS).map(x=>`<button class="parcel" onclick="openParcel('${x}')">${x}<span class="barcode"></span><small>COLIS · B04</small></button>`).join('')}</div><div class="tape"></div></div><div class="sheet" style="margin-top:12px"><h3>🔎 Poste de suivi transport</h3><div class="tools"><input id="tracking" placeholder="Saisir une référence NC-…" aria-label="Référence colis" onkeydown="if(event.key==='Enter')searchParcel()"><button class="btn sm" onclick="searchParcel()">Rechercher</button></div><p class="tipline" style="margin:0">Clique sur une étiquette ou saisis une référence.</p></div>`;break;
+case 5:w.innerHTML=`<div class="paper"><h3>🗂️ Classeur · tickets d’achat d’hier</h3><p style="margin:0">Compare la référence ET le numéro de série avec le produit retourné.</p></div><div class="grid3" style="margin-top:12px">${[['00890','LUN-204','9K13'],['00891','LUN-204','9K31'],['00892','LUN-240','9K31']].map((x,k)=>`<button class="receipt" onclick="${k===1?"see('receipt')":`receiptOther('${x[0]}','${x[1]}','${x[2]}')`}">NEXUS · Nancy<hr>Ticket ${x[0]}<br>Lampe Luna<br>Réf. ${x[1]}<br>Série ${x[2]}<hr>Hier</button>`).join('')}</div>`;break;
+case 6:w.innerHTML=`<div class="sheet"><div class="chathead"><h3 style="margin:0">🧾 Caisse n°2 · panier du jour</h3><span class="pill green">Client fidélité</span></div><table><thead><tr><th>Article</th><th>Prix</th><th>Éligible</th></tr></thead><tbody><tr><td>Enceinte</td><td>24 €</td><td>Oui</td></tr><tr><td>Carte cadeau</td><td>15 €</td><td>Non</td></tr><tr><td>Écouteurs</td><td>18 €</td><td>Oui</td></tr><tr><td>Remise écouteurs</td><td>−5 €</td><td>Déduite</td></tr></tbody></table><p class="tipline" style="margin-top:10px">Le ticket détaillé sort de l’imprimante à tickets. Le compte fidélité s’ouvre avec la carte du client.</p></div>`;break;
+case 7:w.innerHTML=`<div class="sources">${[['A','sonik.example/boutique','Echo Mini EM-10','31 € · retrait aujourd’hui','Mis à jour aujourd’hui, 09:15','sourceA'],['B','forum.example/avis','« Tout à moitié prix ! »','Aucune référence produit','Il y a 9 mois','srcB'],['D','capture.png (reçue par e-mail)','« 25 € »','Aucune enseigne identifiable','Date inconnue','srcD']].map(x=>`<button class="source" onclick="see('${x[5]}')"><div class="bb">● ● ● &nbsp;${E(x[1])}</div><div class="pg"><span class="pill">SOURCE ${x[0]}</span><strong>${E(x[2])}</strong><p>${E(x[3])}</p><small class="muted">${E(x[4])}</small></div></button>`).join('')}</div><p class="tipline" style="margin-top:10px">Navigateur de veille · données commerciales simulées.</p>`;break;
+case 8:{const wk=ui.week||'S2',vals=wk==='S2'?[16,8,4,12]:[10,12,8,10];w.innerHTML=`<div class="dash"><div class="chathead"><h3 style="margin:0">📊 Qualité de service</h3><label class="chk">Période <select aria-label="Période" onchange="ui.week=this.value;drawWork()"><option ${wk==='S1'?'selected':''}>S1</option><option ${wk==='S2'?'selected':''}>S2</option></select></label></div><div class="kpis"><button class="kpi" onclick="see('${wk==='S2'?'weekly':'s1'}')">Total réclamations<b>40</b>Ouvrir le rapport</button><div class="kpi">Période<b>${wk}</b>Hebdomadaire</div><div class="kpi">Motifs<b>4</b>Catégories</div></div><div class="sheet"><h3>Répartition par motif · ${wk}</h3>${['Retard de retrait','Erreur de prix','Produit abîmé','Info manquante'].map((x,k)=>`<button class="barrow" onclick="barDetail(${k})"><span>${x}</span><i><b style="width:${vals[k]/16*100}%"></b></i><strong>${vals[k]}</strong></button>`).join('')}</div></div>`;break}
+case 9:w.innerHTML=`<div class="mail"><div class="mailnav"><b>✉️ NEXUS MAIL</b><p>📥 Réception (3)</p><p>📝 Brouillons</p><p>📤 Envoyés</p></div><div><h3>Boîte de réception</h3><button class="mailmsg" onclick="see('alert')"><span class="pill red">PRIORITAIRE</span><b>Stock · anomalie Pulse One</b>Le site annonce une disponibilité erronée…<br><small class="muted">Logistique · 11:42</small></button><button class="mailmsg" onclick="see('planning')"><b>Planning équipe</b><small class="muted">RH · 10:20</small></button><button class="mailmsg" onclick="see('news')"><b>Newsletter mensuelle</b><small class="muted">Communication · 09:10</small></button><div class="sheet"><h3>✏️ Nouveau message</h3><p style="margin:0 0 4px">À : …</p><p style="margin:0 0 4px">Objet : Information réservation</p><small class="muted">Destinataires et message à choisir dans le panneau de mission.</small></div></div></div>`;break;
+}}
+
+/* ====== COFFRE FINAL ====== */
+function goVault(){if(!S||count()<10)return;if(S.done)return goEnd();closeModal();view='vault';ui={word:[],vmsg:''};render();scrollTo(0,0)}
+function drawVault(){const L=rooms.map(r=>r.letter),w=ui.word||[];
+ $('view').innerHTML=`<div class="card vaultv"><div class="eyebrow">Dernier verrou</div><h2 style="font-size:38px">🔐 Le coffre central</h2>${talk('🤖','ARIA',`Bravo ${E(first())} ! Les 10 services sont rétablis. Le mot de passe est <b>le nom du métier que tu viens d’exercer</b> (10 lettres, au masculin). Clique sur les lettres dans le bon ordre.`,true)}<div class="slotsw">${L.map((_,k)=>`<b class="${w[k]!==undefined?'f':''}">${w[k]!==undefined?L[w[k]]:''}</b>`).join('')}</div><div class="pool">${L.map((l,k)=>`<button onclick="pick(${k})" ${w.includes(k)?'disabled':''} aria-label="Lettre ${l}">${l}</button>`).join('')}</div><div class="acts" style="justify-content:center"><button class="btn" onclick="unpick()">⌫ Retirer</button><button class="btn" onclick="ui.word=[];ui.vmsg='';drawVault()">Effacer</button><button class="btn go" style="flex:none" onclick="tryWord()" ${w.length<10?'disabled':''}>Ouvrir le coffre</button></div><div id="vmsg">${ui.vmsg||''}</div></div>`}
+function pick(k){if(ui.word.includes(k)||ui.word.length>=10)return;ui.word.push(k);snd('click');drawVault()}
+function unpick(){ui.word.pop();drawVault()}
+function tryWord(){const L=rooms.map(r=>r.letter),word=ui.word.map(k=>L[k]).join('');
+ if(word===WORD)return finish();
+ S.finalTries++;save();snd('bad');
+ let m=word==='CORNEILLES'?'😄 Joli anagramme… mais « corneilles » n’est pas un métier de la relation client !':'Ce n’est pas le bon mot de passe.';
+ if(S.finalTries>=4)m+='<br><b>Indice :</b> C O N S _ _ _ _ _ R';else if(S.finalTries>=2)m+='<br><b>Indice :</b> le mot commence par C et se termine par R.';
+ ui.vmsg=`<div class="fb bad" style="text-align:left">${m}</div>`;drawVault();shake(document.querySelector('.slotsw'))}
+function finish(){S.done=true;S.end=Date.now();S.score+=150;save();view='end';render();scrollTo(0,0);snd('win');confetti(90)}
+function goEnd(){closeModal();view='end';render();scrollTo(0,0)}
+function drawEnd(){const [rk,ri]=rank();
+ $('view').innerHTML=`<div class="card victory"><div style="font-size:76px;line-height:1">${ri}</div><div class="eyebrow" style="margin-top:10px">Réseau NEXUS rétabli · +150 XP</div><h2 style="font-size:40px">Mission accomplie, ${E(first())} !</h2><p class="lead">Mot de passe : CONSEILLER. Tu obtiens le grade <b>${rk}</b>.</p><div class="endstats"><div><b>${S.score}</b><small>XP</small></div><div><b>${totalStars()}/30</b><small>étoiles</small></div><div><b>${fmt(S.end-S.start)}</b><small>${S.overtime?'durée (hors temps)':'durée'}</small></div></div><p>Pour finir, complète ton bilan : réflexion et autoévaluation.</p><div class="acts" style="justify-content:center"><button class="btn go" style="flex:none" onclick="report()">📋 Compléter mon bilan</button><button class="btn" onclick="goMap()">🗺️ Revoir le plan</button></div><p class="tipline" style="margin-top:16px">Jeu conçu par LEGER Isabelle, enseignante en Éco-Gestion</p></div>`}
+
+/* ====== BILAN ====== */
+function report(){if(!S)return;S.self=S.self||['','',''];const [rk]=rank(),now=S.done?S.end:Date.now();
+ const rows=rooms.map((r,k)=>{const x=S.rec[k];return `<tr><td>${k+1}</td><td><b>${E(r.comp)}</b><br><small class="muted">Bloc ${r.bloc+1}</small></td><td class="stars">${x.open?starTxt(stars(k)):'—'}</td><td>${x.errors[0]+x.errors[1]}</td><td>${x.hints[0]+x.hints[1]+(x.where?1:0)}</td><td>${x.junk}</td><td>${x.open?'✅ Rétabli':(x.found.length||x.solved.some(Boolean))?'En cours':'—'}</td></tr>`}).join('');
+ modal(mhead('Bilan individuel','Seconde MRC · Opération NEXUS')+`<p><b>${E(S.name)}</b> · ${E(S.cls)} · ${count()}/10 services · ${totalStars()}/30 ★ · ${S.score} XP · grade : ${E(rk)}<br>Mode ${S.mode==='chrono'?'mission (50 min)':'entraînement'} · durée : ${fmt(now-S.start)}${S.overtime?' (hors temps)':''} · ${S.done?`Mission accomplie · coffre : ${S.finalTries} erreur(s)`:'Mission en cours'}</p><div class="tablewrap"><table class="rtable"><thead><tr><th>#</th><th>Compétence</th><th>Étoiles</th><th>Erreurs</th><th>Indices</th><th>Docs hors sujet</th><th>Statut</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <h3 style="margin-top:18px">✍️ Réflexion</h3><div class="field"><label for="refl">Une décision professionnelle que j’ai prise, et pourquoi</label><textarea id="refl" rows="3" oninput="S.reflection=this.value;save()">${E(S.reflection)}</textarea></div><div class="field"><label for="trans">Dans quelle situation de PFMP pourrais-je réutiliser cette compétence ?</label><textarea id="trans" rows="2" oninput="S.transfer=this.value;save()">${E(S.transfer)}</textarea></div>
+ <h3>🎯 Autoévaluation · Je me sens capable de…</h3>${BLOCS.map((b,k)=>`<div class="mrow"><label for="self${k}">Bloc ${k+1} · ${E(b.t)}</label><select id="self${k}" onchange="S.self[${k}]=this.value;save()"><option value="">Choisir…</option>${['Oui','Partiellement','Non'].map(v=>`<option ${S.self[k]===v?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}
+ <p class="tipline" style="margin-top:12px">Jeu conçu par LEGER Isabelle, enseignante en Éco-Gestion · Score ludique, non certificatif.</p><div class="acts"><button class="btn go" style="flex:none" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn" onclick="closeModal()">Fermer</button></div>`)}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').classList.contains('hidden'))closeModal()});
+init();
+</script>
+</body>
+</html>
